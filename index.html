@@ -3122,6 +3122,49 @@
   onyuEntitlementLookupBtn.addEventListener('click', lookupOnyuEntitlement);
   onyuEntitlementLookupInputEl.addEventListener('keydown', function (event) { if (event.key === 'Enter') lookupOnyuEntitlement(); });
 
+  // SOOP 다시보기 목록의 reg_date는 방송이 끝난 시각(한국 시간)이고, 길이를 빼면 방송 시작 시각이 된다.
+  function soopKstToMs(text) {
+    const m = String(text || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5], +m[6]) : 0;
+  }
+  async function findOnyuReviewVod(soopId, at) {
+    for (let page = 1; page <= 4; page += 1) {
+      const qs = new URLSearchParams({ keyword: '', orderby: 'reg_date', page: String(page), field: 'title,contents,user_nick,user_id', per_page: '20', start_date: '', end_date: '' });
+      const res = await fetch('https://chapi.sooplive.com/api/' + encodeURIComponent(soopId) + '/vods/review?' + qs, { cache: 'no-store' });
+      if (!res.ok) throw new Error('SOOP 다시보기 목록 HTTP ' + res.status);
+      const rows = ((await res.json()) || {}).data || [];
+      for (const row of rows) {
+        const end = soopKstToMs(row.reg_date);
+        const duration = Number(row.ucc && row.ucc.total_file_duration) || 0;
+        if (!end || !duration || !/^\d{1,20}$/.test(String(row.title_no))) continue;
+        const start = end - duration;
+        if (at >= start && at <= end + 60000) return { id: String(row.title_no), second: Math.max(0, Math.floor((at - start) / 1000) - 30) };
+        if (end < at) return null; // 최신순이라 이보다 오래된 방송엔 없다.
+      }
+      if (rows.length < 20) return null;
+    }
+    return null;
+  }
+  async function openOnyuReviewVod(soopId, at, button) {
+    const win = window.open('about:blank', '_blank'); // 팝업 차단을 피하려고 클릭 순간 창을 연다.
+    const label = button.textContent;
+    button.textContent = '🎬 다시보기 찾는 중...';
+    try {
+      const vod = await findOnyuReviewVod(soopId, at);
+      if (!vod) {
+        if (win) win.close();
+        window.alert('후기를 남긴 시각(' + new Date(at).toLocaleString('ko-KR') + ')의 다시보기를 찾지 못했습니다. 방송 중이 아니었거나, 다시보기가 아직 올라오지 않았거나 비공개·삭제됐을 수 있습니다.');
+        return;
+      }
+      const url = 'https://vod.sooplive.com/player/' + vod.id + '?change_second=' + vod.second;
+      if (win) { win.opener = null; win.location.href = url; } else window.open(url, '_blank', 'noopener');
+    } catch (error) {
+      if (win) win.close();
+      window.alert('다시보기 조회에 실패했습니다. ' + (error && error.message || ''));
+    } finally {
+      button.textContent = label;
+    }
+  }
   let onyuPlayerReviewCursor = null;
   let onyuPlayerReviewHasMore = false;
   async function refreshOnyuPlayerReviews(reset) {
@@ -3169,6 +3212,19 @@
           promo.textContent = '📢 ' + review.nickname + ' 방송국';
           promo.style.cssText = 'display:inline-block;margin-top:8px;color:var(--accent);font-size:12px;font-weight:700;';
           content.appendChild(promo);
+          // 2026-12-05: 후기를 남긴 시각의 다시보기 장면으로 바로 간다. 누를 때만 SOOP 목록을 읽는다.
+          const reviewAt = Number(review.createdAt || review.updatedAt) || 0;
+          if (reviewAt) {
+            const vodBtn = document.createElement('a');
+            vodBtn.href = '#';
+            vodBtn.textContent = '🎬 후기 남긴 시각 다시보기';
+            vodBtn.style.cssText = 'display:inline-block;margin:8px 0 0 12px;color:var(--accent);font-size:12px;font-weight:700;';
+            vodBtn.addEventListener('click', function (event) {
+              event.preventDefault();
+              openOnyuReviewVod(review.soopId, reviewAt, vodBtn);
+            });
+            content.appendChild(vodBtn);
+          }
         }
         const actions = document.createElement('div');
         actions.className = 'onyu-review-actions';
