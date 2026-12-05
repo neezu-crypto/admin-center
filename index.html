@@ -1670,6 +1670,7 @@
   const onyuAdminUpdateProductionInquiryFn = httpsCallable(functions, 'onyuAdminUpdateProductionInquiry');
   const onyuAdminSetPlayerReviewVisibilityFn = httpsCallable(functions, 'onyuAdminSetPlayerReviewVisibility');
   const onyuAdminDeletePlayerReviewFn = httpsCallable(functions, 'onyuAdminDeletePlayerReview');
+  const onyuAdminSetPlayerReviewVodFn = httpsCallable(functions, 'onyuAdminSetPlayerReviewVod');
   const listAuditLogOverviewFn = httpsCallable(functions, 'listAuditLogOverview');
   const getSeriesConfigFn = httpsCallable(functions, 'getSeriesConfig');
   const setSeriesConfigFn = httpsCallable(functions, 'setSeriesConfig');
@@ -3165,6 +3166,39 @@
       button.textContent = label;
     }
   }
+  function formatOnyuVodSecond(sec) {
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+    return (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(x).padStart(2, '0');
+  }
+  // SOOP 다시보기 주소(…/player/번호?change_second=초)나 "번호 1:23:45" 형태를 읽는다.
+  function parseOnyuVodInput(text, fallbackSecond) {
+    const raw = String(text || '').trim();
+    const idMatch = raw.match(/player\/(\d{1,20})/) || raw.match(/^(\d{1,20})(?:\s|$)/);
+    if (!idMatch) return null;
+    let second = fallbackSecond || 0;
+    const qs = raw.match(/[?&](?:change_second|t)=(\d+)/);
+    const hms = raw.replace(idMatch[0], ' ').match(/(?:^|\s)(?:(\d{1,3}):)?(\d{1,2}):(\d{2})(?:\s|$)/);
+    if (qs) second = Number(qs[1]);
+    else if (hms) second = Number(hms[1] || 0) * 3600 + Number(hms[2]) * 60 + Number(hms[3]);
+    return { vodId: idMatch[1], second: second };
+  }
+  async function editOnyuReviewVod(reviewId, current, render, button) {
+    const input = window.prompt(
+      'SOOP 다시보기 주소를 붙여 넣으세요.\n시각은 주소의 change_second로 넣거나, 주소 뒤에 띄어 쓰고 1:23:45처럼 적어도 됩니다.\n비우고 확인하면 등록을 지웁니다.',
+      current ? 'https://vod.sooplive.com/player/' + current.vodId + ' ' + formatOnyuVodSecond(current.second) : '');
+    if (input === null) return;
+    const clear = !input.trim();
+    const parsed = clear ? null : parseOnyuVodInput(input, 0);
+    if (!clear && !parsed) { window.alert('다시보기 주소를 읽지 못했습니다. vod.sooplive.com/player/번호 형태로 넣어 주세요.'); return; }
+    button.disabled = true;
+    try {
+      const result = await onyuAdminSetPlayerReviewVodFn(clear ? { reviewId: reviewId, clear: true } : Object.assign({ reviewId: reviewId }, parsed));
+      render((result.data || {}).adminVod || null);
+    } catch (error) {
+      window.alert('다시보기 링크를 저장하지 못했습니다. ' + (error && error.message || ''));
+      button.disabled = false;
+    }
+  }
   let onyuPlayerReviewCursor = null;
   let onyuPlayerReviewHasMore = false;
   async function refreshOnyuPlayerReviews(reset) {
@@ -3225,6 +3259,32 @@
             });
             content.appendChild(vodBtn);
           }
+        }
+        // 2026-12-05: 인증 스트리머가 아닌 후기는 관리자가 다시보기 링크를 직접 붙인다.
+        if (!(review.nickname && /^[a-z0-9]{2,20}$/.test(review.soopId || ''))) {
+          const vodBox = document.createElement('div');
+          vodBox.style.cssText = 'margin-top:8px;font-size:12px;font-weight:700;';
+          const renderVod = function (adminVod) {
+            vodBox.textContent = '';
+            if (adminVod) {
+              const link = document.createElement('a');
+              link.href = 'https://vod.sooplive.com/player/' + adminVod.vodId + '?change_second=' + adminVod.second;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.style.color = 'var(--accent)';
+              link.textContent = '🎬 등록한 다시보기 (' + formatOnyuVodSecond(adminVod.second) + ')';
+              vodBox.appendChild(link);
+            }
+            const edit = document.createElement('button');
+            edit.type = 'button';
+            edit.className = 'perm-refresh-btn';
+            edit.style.cssText = 'margin-left:' + (adminVod ? '8px' : '0') + ';padding:3px 8px;font-size:11px;';
+            edit.textContent = adminVod ? '수정' : '🎬 다시보기 링크 등록';
+            edit.addEventListener('click', function () { editOnyuReviewVod(review.id, adminVod, renderVod, edit); });
+            vodBox.appendChild(edit);
+          };
+          renderVod(review.adminVod || null);
+          content.appendChild(vodBox);
         }
         const actions = document.createElement('div');
         actions.className = 'onyu-review-actions';
