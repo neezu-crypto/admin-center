@@ -4366,6 +4366,7 @@
 
   function buildStreamerPromoBody(name) {
     return [
+      '스트리머 팬페이지는 클로드(Claude Pro 플랜 · 월 3만 원)와 챗지피티(ChatGPT 무료 플랜)를 이용해 만들었어요.',
       'STREAMER FANPAGE',
       '내 방송국 옆, 팬들의 아지트',
       '🐰 스트리머 팬페이지',
@@ -4424,12 +4425,12 @@
       '방송국 바로가기　↗',
       PROMO_CREATOR_STATION_URL,
       'STREAMER FANPAGE　/　방송 정보와 팬 활동을 한곳에서',
-      '스트리머 팬페이지는 클로드(Claude Pro 플랜 · 월 3만 원)와 챗지피티(ChatGPT 무료 플랜)를 이용해 만들었어요.',
     ].join('\n\n');
   }
 
   function buildStreamerPromoHtml(name) {
     return `<figure data-paragraph-type="IMAGE_BLOCK" style="width: 1016px"><img src="https://stimg.sooplive.com/NORMAL_BBS/5/14155005/28411793835806067.png" alt="" data-soop-primary-image="true" /></figure>
+<p><br></p><p><br></p><p style="text-align:center;">스트리머 팬페이지는 클로드(Claude Pro 플랜 · 월 3만 원)와 챗지피티(ChatGPT 무료 플랜)를 이용해 만들었어요.</p><p><br></p><p><br></p>
 <div data-soop-custom-block="true" style="max-width:860px;width:96%;margin:24px auto;overflow:hidden;background:linear-gradient(145deg,#fffafd,#f8f4ff);border:1px solid #eadceb;border-radius:28px;box-shadow:0 12px 32px rgba(105,75,120,.12);font-family:'Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;color:#493d52;line-height:1.65;box-sizing:border-box;">
   <div style="padding:38px 32px 34px;background:linear-gradient(135deg,#51405e,#2f293b);color:#fff;text-align:center;">
     <div style="display:inline-block;padding:5px 13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;font-size:10px;font-weight:800;letter-spacing:2px;color:#ffd2e2;">STREAMER FANPAGE</div>
@@ -4522,7 +4523,6 @@
       </div> <a href="${PROMO_CREATOR_STATION_URL}" target="_blank" style="display:inline-block;padding:11px 17px;background:#f2c77c;border:1px solid #ffe6a8;border-radius:999px;box-shadow:0 4px 0 rgba(123,87,24,.55);color:#33250d;text-decoration:none;font-size:13px;font-weight:900;">방송국 바로가기　↗</a>
     </div>
     <div style="margin-top:18px;text-align:center;font-size:10px;letter-spacing:1px;color:#ab94a4;">STREAMER FANPAGE　/　방송 정보와 팬 활동을 한곳에서</div>
-    <div style="margin-top:6px;text-align:center;font-size:11px;color:#ab94a4;">스트리머 팬페이지는 클로드(Claude Pro 플랜 · 월 3만 원)와 챗지피티(ChatGPT 무료 플랜)를 이용해 만들었어요.</div>
   </div>
 </div>`;
   }
