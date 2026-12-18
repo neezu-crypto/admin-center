@@ -1086,6 +1086,23 @@
       </div>
       <div id="adultImageGeneratorLinksList" class="external-links-list"></div>
     </div>
+    <div class="card" id="section-virtual-trend">
+      <h2>버추얼 생방송 트렌드</h2>
+      <p class="hint">
+        SOOP 공식 API(방송 리스트)로 지금 켜져 있는 버추얼 카테고리 생방송 제목을 모아 키워드를 집계합니다.
+        버튼을 누를 때만 불러옵니다. client_id는 이 브라우저에만 저장되고 서버·GitHub에는 올라가지 않습니다.
+      </p>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+        <input id="virtualTrendClientId" type="password" autocomplete="off" placeholder="SOOP client_id (관리센터 트렌드 집계 앱)" style="flex:1 1 260px; min-width:200px; padding:8px 10px;">
+        <button id="virtualTrendSaveKeyBtn" class="perm-refresh-btn" type="button">키 저장</button>
+        <button id="virtualTrendRunBtn" class="perm-refresh-btn" type="button">트렌드 집계</button>
+      </div>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+        <label class="hint" style="margin:0;"><input id="virtualTrendWeighted" type="checkbox" checked> 시청자 수 가중</label>
+        <span id="virtualTrendStatus" class="hint" style="margin:0;" role="status" aria-live="polite"></span>
+      </div>
+      <div id="virtualTrendResult"></div>
+    </div>
   </div>
 
   <!-- devbar 편집은 관리자 전용 독립 래퍼로 유지한다. -->
@@ -1956,6 +1973,10 @@
     {
       id: 'adult-image-generator', label: 'Adult Image Generator', icon: '🖼️', role: 'admin',
       sections: ['section-adult-image-generator'],
+    },
+    {
+      id: 'virtual-trend', label: '버추얼 트렌드', icon: '📈', role: 'admin',
+      sections: ['section-virtual-trend'],
     },
     {
       id: 'service-pause', label: '서비스 일시정지', icon: '⏸️', role: 'admin',
@@ -7618,6 +7639,7 @@
     { id: 'section-discord-webhook', label: '🔔 디스코드 웹훅', role: 'admin', group: '사이트 설정' },
     { id: 'section-devbar', label: '🔗 devbar 구성', role: 'admin' },
     { id: 'section-adult-image-generator', label: '🖼️ Adult Image Generator', role: 'admin', group: '운영 도구' },
+    { id: 'section-virtual-trend', label: '📈 버추얼 트렌드', role: 'admin' },
     { id: 'section-service-pause-all', label: '⏸️ 서비스별 일시정지', role: 'admin', group: '서비스 일시정지' },
     { id: 'section-service-pause', label: '⏸️ 주식시장 백그라운드 작업', role: 'admin' },
     { id: 'section-chat', label: '💬 채팅', role: 'shared' },
@@ -7748,6 +7770,163 @@
     // 딥링크 또는 사용자의 세션 선택에 따라 로드한다.
     handleDeepLink();
   });
+</script>
+<script>
+// 버추얼 생방송 트렌드: SOOP 공식 Open API(broad/category/list, broad/list, Public 범위)로
+// 버추얼 카테고리 생방송 제목을 모아 키워드를 집계한다. client_id는 localStorage에만 둔다.
+(function () {
+  const API = 'https://openapi.sooplive.com';
+  const KEY_STORAGE = 'adminVirtualTrendClientId';
+  const MAX_PAGES = 30;
+  const STOPWORDS = new Set(('방송 오늘 생방 생방송 버추얼 virtual vtuber 브이튜버 버튜버 버튜 님의 soop 숲 ' +
+    '그리고 같이 하는 합니다 해요 하기 해보기 어서 오세요 와요 많관부 ㅎㅇ 안녕 안녕하세요 반가워요 ' +
+    '할게요 갑니다 가보자 중 함 좀 더 및 the a of to and in').split(' ').filter(Boolean));
+  const $ = function (id) { return document.getElementById(id); };
+  const keyInput = $('virtualTrendClientId');
+  if (!keyInput) return;
+  const statusEl = $('virtualTrendStatus');
+  const resultEl = $('virtualTrendResult');
+  const esc = function (v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  const setStatus = function (t) { statusEl.textContent = t; };
+  const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  keyInput.value = localStorage.getItem(KEY_STORAGE) || '';
+  $('virtualTrendSaveKeyBtn').addEventListener('click', function () {
+    const v = keyInput.value.trim();
+    if (v) localStorage.setItem(KEY_STORAGE, v); else localStorage.removeItem(KEY_STORAGE);
+    setStatus(v ? 'client_id를 이 브라우저에 저장했습니다.' : 'client_id를 지웠습니다.');
+  });
+
+  async function getJson(path, params) {
+    const url = new URL(API + path);
+    Object.keys(params).forEach(function (k) { url.searchParams.set(k, params[k]); });
+    const res = await fetch(url.toString(), { credentials: 'omit' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (typeof data.result === 'number' && data.result < 0) throw new Error(data.msg || ('오류 코드 ' + data.result));
+    return data;
+  }
+
+  async function findVirtualCategory(clientId) {
+    const data = await getJson('/broad/category/list', { client_id: clientId, locale: 'ko_KR' });
+    const found = [];
+    (data.broad_category || []).forEach(function (c) {
+      if (String(c.cate_name).indexOf('버추얼') >= 0) found.push(c);
+      (c.child || []).forEach(function (ch) { if (String(ch.cate_name).indexOf('버추얼') >= 0) found.push(ch); });
+    });
+    if (!found.length) throw new Error('카테고리 목록에서 "버추얼"을 찾지 못했습니다.');
+    return found[0];
+  }
+
+  async function fetchAllLive(clientId, cateNo) {
+    const all = [];
+    let total = Infinity;
+    for (let page = 1; page <= MAX_PAGES && all.length < total; page++) {
+      setStatus('생방송 목록 불러오는 중… ' + page + '페이지');
+      const data = await getJson('/broad/list', {
+        client_id: clientId, select_key: 'cate', select_value: cateNo, order_type: 'view_cnt', page_no: page,
+      });
+      const list = data.broad || [];
+      total = Number(data.total_cnt) || 0;
+      if (!list.length) break;
+      list.forEach(function (b) { all.push(b); });
+      await sleep(250);
+    }
+    return all;
+  }
+
+  function extract(title) {
+    const tags = new Set();
+    let rest = String(title || '');
+    rest = rest.replace(/\[([^\]]{1,24})\]|【([^】]{1,24})】|<([^>]{1,24})>/g, function (_, a, b, c) {
+      const t = (a || b || c || '').trim().toLowerCase();
+      if (t) tags.add(t);
+      return ' ';
+    });
+    rest = rest.replace(/#([^\s#]{1,24})/g, function (_, t) { tags.add(t.toLowerCase()); return ' '; });
+    const words = new Set();
+    rest.replace(/[^0-9A-Za-z가-힣]+/g, ' ').split(' ').forEach(function (w) {
+      w = w.toLowerCase();
+      if (w.length < 2 || /^\d+$/.test(w) || STOPWORDS.has(w)) return;
+      words.add(w);
+    });
+    return { tags: tags, words: words };
+  }
+
+  function tally(list, weighted) {
+    const tagMap = new Map(), wordMap = new Map();
+    const add = function (map, key, b) {
+      const views = Number(b.total_view_cnt) || 0;
+      let e = map.get(key);
+      if (!e) { e = { key: key, count: 0, views: 0, score: 0, samples: [] }; map.set(key, e); }
+      e.count += 1; e.views += views; e.score += weighted ? views : 1;
+      if (e.samples.length < 3) e.samples.push(b);
+    };
+    list.forEach(function (b) {
+      const x = extract(b.broad_title);
+      x.tags.forEach(function (t) { add(tagMap, t, b); });
+      x.words.forEach(function (w) { add(wordMap, w, b); });
+    });
+    const sort = function (m) {
+      return Array.from(m.values()).filter(function (e) { return e.count >= 2; })
+        .sort(function (a, b) { return b.score - a.score || b.count - a.count; }).slice(0, 30);
+    };
+    return { tags: sort(tagMap), words: sort(wordMap) };
+  }
+
+  function table(title, rows) {
+    if (!rows.length) return '<h3 style="margin:16px 0 6px;">' + esc(title) + '</h3><p class="hint">2개 이상 방송에서 겹친 항목이 없습니다.</p>';
+    return '<h3 style="margin:16px 0 6px;">' + esc(title) + '</h3>' +
+      '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:13px;">' +
+      '<thead><tr style="text-align:left;"><th style="padding:4px 6px;">#</th><th style="padding:4px 6px;">키워드</th>' +
+      '<th style="padding:4px 6px;">방송 수</th><th style="padding:4px 6px;">시청자 합</th><th style="padding:4px 6px;">예시 제목</th></tr></thead><tbody>' +
+      rows.map(function (r, i) {
+        const samples = r.samples.map(function (b) {
+          return '<a href="https://play.sooplive.com/' + encodeURIComponent(b.user_id) + '/' + encodeURIComponent(b.broad_no) +
+            '" target="_blank" rel="noopener noreferrer">' + esc(b.user_nick) + '</a>: ' + esc(b.broad_title);
+        }).join('<br>');
+        return '<tr style="border-top:1px solid rgba(127,127,127,.25); vertical-align:top;">' +
+          '<td style="padding:4px 6px;">' + (i + 1) + '</td><td style="padding:4px 6px; font-weight:700;">' + esc(r.key) + '</td>' +
+          '<td style="padding:4px 6px;">' + r.count + '</td><td style="padding:4px 6px;">' + r.views.toLocaleString('ko-KR') + '</td>' +
+          '<td style="padding:4px 6px;">' + samples + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  let lastList = null;
+  function render() {
+    if (!lastList) return;
+    const weighted = $('virtualTrendWeighted').checked;
+    const t = tally(lastList.items, weighted);
+    const totalViews = lastList.items.reduce(function (s, b) { return s + (Number(b.total_view_cnt) || 0); }, 0);
+    resultEl.innerHTML = '<p class="hint" style="margin:0;">' + esc(lastList.cateName) + ' · 생방송 ' + lastList.items.length +
+      '개 · 시청자 합 ' + totalViews.toLocaleString('ko-KR') + '명 · ' + esc(lastList.at) +
+      ' · 정렬: ' + (weighted ? '시청자 수 가중' : '방송 수') + '</p>' +
+      table('🏷 말머리·해시태그', t.tags) + table('🔤 제목 단어', t.words);
+  }
+  $('virtualTrendWeighted').addEventListener('change', render);
+
+  $('virtualTrendRunBtn').addEventListener('click', async function () {
+    const clientId = keyInput.value.trim() || localStorage.getItem(KEY_STORAGE) || '';
+    if (!clientId) { setStatus('client_id를 먼저 입력해 주세요.'); return; }
+    const btn = this; btn.disabled = true;
+    try {
+      setStatus('버추얼 카테고리 찾는 중…');
+      const cate = await findVirtualCategory(clientId);
+      const items = await fetchAllLive(clientId, cate.cate_no);
+      lastList = { items: items, cateName: cate.cate_name + ' (' + cate.cate_no + ')', at: new Date().toLocaleString('ko-KR') };
+      render();
+      setStatus('집계 완료');
+    } catch (err) {
+      setStatus('실패: ' + (err && err.message ? err.message : err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
 </script>
 </body>
 </html>
