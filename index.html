@@ -7,7 +7,7 @@
 <title>통합 관리 센터</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Fredoka:wght@500..700&family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
   * { box-sizing: border-box; }
@@ -482,6 +482,144 @@
 
   /* 19번 — 세션 빠른 이동. main(960px, 가운데 정렬)의 우측 여백이 충분한
      넓은 화면에서만 노출한다(soop-stock-market의 #admin-quicknav와 동일한 취지). */
+  /* 버추얼 트렌드 카드 전용. 출처 Uiverse.io(MIT, 보라 톤으로 수정):
+     실행 버튼 adamgiebl/new-bird-34 · 기간 탭 Yaya12085/rude-mouse-79 · 토글 satyamchaudharydev/shy-earwig-18 ·
+     로더 kennyotsu/fresh-lizard-20 · 입력 Maximinodotpy/thin-sheep-13 */
+  #section-virtual-trend { --vt-p: #a370f0; --vt-p-deep: #7b52b9; --vt-p-shadow: #714da6; --vt-p-soft: #f4eefd; --vt-p-line: #e4d9f7; --vt-ink: #3b2d55; padding: 0; overflow: hidden; }
+  #section-virtual-trend .vt-hero {
+    display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 24px 28px;
+    background: radial-gradient(120% 140% at 0% 0%, #f7d9ff 0%, #e7dcff 45%, #d9e6ff 100%); border-bottom: 1px solid var(--vt-p-line);
+  }
+  #section-virtual-trend .vt-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: var(--vt-p-deep); }
+  #section-virtual-trend .vt-title { font-size: 20px; margin: 4px 0 4px; color: var(--vt-ink); font-weight: 800; }
+  #section-virtual-trend .vt-sub { margin: 0; font-size: 13px; color: #5d4f78; }
+  #section-virtual-trend .vt-run-btn {
+    background: var(--vt-p); color: #fff; font-family: inherit; padding: .35em 3.3em .35em 1.2em; font-size: 15px; font-weight: 700;
+    border-radius: .9em; border: none; letter-spacing: .03em; display: inline-flex; align-items: center; flex: 0 0 auto;
+    box-shadow: inset 0 0 1.6em -.6em var(--vt-p-shadow); overflow: hidden; position: relative; height: 2.8em; cursor: pointer;
+  }
+  #section-virtual-trend .vt-run-btn .icon {
+    background: #fff; margin-left: 1em; position: absolute; display: flex; align-items: center; justify-content: center;
+    height: 2.2em; width: 2.2em; border-radius: .7em; box-shadow: .1em .1em .6em .2em var(--vt-p-deep); right: .3em; transition: all .3s;
+  }
+  #section-virtual-trend .vt-run-btn:hover .icon { width: calc(100% - .6em); }
+  #section-virtual-trend .vt-run-btn .icon svg { width: 1.1em; transition: transform .3s; color: var(--vt-p-deep); }
+  #section-virtual-trend .vt-run-btn:hover .icon svg { transform: translateX(.1em); }
+  #section-virtual-trend .vt-run-btn:active .icon { transform: scale(.95); }
+  #section-virtual-trend .vt-run-btn:disabled { opacity: .6; cursor: progress; }
+  #section-virtual-trend .vt-run-btn:disabled .icon { width: 2.2em; }
+  #section-virtual-trend .vt-toolbar { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 14px 28px; border-bottom: 1px solid var(--vt-p-line); }
+  #section-virtual-trend .vt-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--vt-ink); cursor: pointer; }
+  #section-virtual-trend .vt-switch { display: block; position: relative; width: 3.2em; height: 1.8em; --icon: 1.25em; --off: .28em; font-size: 13px; }
+  #section-virtual-trend .vt-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  #section-virtual-trend .vt-slider { position: absolute; cursor: pointer; inset: 0; background: #ece6f6; transition: .4s; border-radius: 30px; }
+  #section-virtual-trend .vt-slider:before {
+    position: absolute; content: ""; height: var(--icon); width: var(--icon); border-radius: 20px; left: var(--off); top: 50%;
+    transform: translateY(-50%); background: linear-gradient(40deg, #ff7ac6, #ffb35c 70%); transition: .4s;
+  }
+  #section-virtual-trend .vt-switch input:checked + .vt-slider { background: #2e2140; }
+  #section-virtual-trend .vt-switch input:checked + .vt-slider:before {
+    left: calc(100% - (var(--icon) + var(--off))); background: #2e2140; box-shadow: inset -3px -2px 5px -2px #c79bff, inset -10px -4px 0 0 #d9c2ff;
+  }
+  #section-virtual-trend .vt-switch input:focus-visible + .vt-slider { outline: 2px solid var(--vt-p); outline-offset: 2px; }
+  #section-virtual-trend .vt-settings { margin-left: auto; font-size: 13px; color: var(--vt-ink); }
+  #section-virtual-trend .vt-settings summary { cursor: pointer; font-weight: 700; color: var(--vt-p-deep); list-style: none; }
+  #section-virtual-trend .vt-settings summary::-webkit-details-marker { display: none; }
+  #section-virtual-trend .vt-settings:not([open]) .vt-settings-body { display: none; }
+  #section-virtual-trend .vt-settings-body { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 8px; }
+  #section-virtual-trend .vt-note { flex-basis: 100%; margin: 0; font-size: 11.5px; color: #7a6c93; }
+  #section-virtual-trend .vt-input-group { position: relative; width: 260px; max-width: 100%; }
+  #section-virtual-trend .vt-input-group input {
+    font-size: 100%; padding: .7em .9em; outline: none; border: 2px solid #d8cdea; background: #fff; border-radius: 20px; width: 100%; box-sizing: border-box; color: var(--vt-ink);
+  }
+  #section-virtual-trend .vt-input-group label {
+    font-size: 100%; position: absolute; left: 0; top: 0; padding: .7em .9em; margin-left: .3em; pointer-events: none; transition: all .3s ease; color: #8a7fa0;
+  }
+  #section-virtual-trend .vt-input-group :is(input:focus, input:valid) ~ label { transform: translateY(-50%) scale(.85); margin: 0 0 0 1em; padding: .1em .4em; background: #fff; color: var(--vt-p-deep); }
+  #section-virtual-trend .vt-input-group :is(input:focus, input:valid) { border-color: var(--vt-p); }
+  #section-virtual-trend .vt-panels { display: grid; grid-template-columns: 1fr; gap: 0; }
+  #section-virtual-trend .vt-panel { padding: 20px 28px 24px; min-width: 0; }
+  #section-virtual-trend .vt-panel + .vt-panel { border-top: 1px solid var(--vt-p-line); }
+  #section-virtual-trend .vt-panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  #section-virtual-trend .vt-panel-head h3 { margin: 0; font-size: 16px; color: var(--vt-ink); display: flex; align-items: center; gap: 8px; }
+  #section-virtual-trend .vt-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff3d6e; box-shadow: 0 0 0 0 rgba(255, 61, 110, .6); animation: vt-pulse 1.6s infinite; }
+  @keyframes vt-pulse { 70% { box-shadow: 0 0 0 8px rgba(255, 61, 110, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 61, 110, 0); } }
+  #section-virtual-trend .vt-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #e3f5ea; color: #2f7a4b; }
+  #section-virtual-trend .vt-badge-warn { background: #fff1d6; color: #8a5a00; }
+  #section-virtual-trend .vt-status { margin: 0 0 10px; font-size: 12.5px; color: #6f6386; }
+  #section-virtual-trend .vt-tabs-wrap { margin-bottom: 10px; }
+  #section-virtual-trend .vt-radio-inputs {
+    position: relative; display: flex; flex-wrap: wrap; border-radius: .5rem; background: #eee6fb; box-sizing: border-box;
+    box-shadow: 0 0 0 1px rgba(123, 82, 185, .12); padding: .25rem; width: 320px; max-width: 100%; font-size: 14px;
+  }
+  #section-virtual-trend .vt-radio-inputs .radio { flex: 1 1 auto; text-align: center; }
+  #section-virtual-trend .vt-radio-inputs .radio input { display: none; }
+  #section-virtual-trend .vt-radio-inputs .radio .name {
+    display: flex; cursor: pointer; align-items: center; justify-content: center; border-radius: .5rem; border: none;
+    padding: .5rem 0; color: #4b3a66; transition: all .15s ease-in-out;
+  }
+  #section-virtual-trend .vt-radio-inputs .radio input:checked + .name { background: #fff; font-weight: 700; color: var(--vt-p-deep); box-shadow: 0 1px 4px rgba(123, 82, 185, .25); }
+  #section-virtual-trend .vt-loader { color: #8a7fa0; font-weight: 600; font-size: 18px; height: 32px; padding: 4px 0; display: flex; margin-bottom: 8px; }
+  #section-virtual-trend .vt-loader[hidden] { display: none; }
+  #section-virtual-trend .vt-loader p { margin: 0; line-height: 32px; }
+  #section-virtual-trend .vt-words { overflow: hidden; position: relative;
+    -webkit-mask-image: linear-gradient(transparent 10%, #000 30%, #000 70%, transparent 90%); mask-image: linear-gradient(transparent 10%, #000 30%, #000 70%, transparent 90%); }
+  #section-virtual-trend .vt-word { display: block; height: 100%; line-height: 32px; padding-left: 8px; color: var(--vt-p); animation: vt-spin 4s infinite; }
+  @keyframes vt-spin {
+    10% { transform: translateY(-102%); } 25% { transform: translateY(-100%); } 35% { transform: translateY(-202%); } 50% { transform: translateY(-200%); }
+    60% { transform: translateY(-302%); } 75% { transform: translateY(-300%); } 85% { transform: translateY(-402%); } 100% { transform: translateY(-400%); }
+  }
+  #section-virtual-trend .vt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  #section-virtual-trend .vt-stat { background: var(--vt-p-soft); border: 1px solid var(--vt-p-line); border-radius: 14px; padding: 10px 12px; }
+  #section-virtual-trend .vt-stat b { display: block; font-size: 19px; color: var(--vt-ink); font-weight: 800; }
+  #section-virtual-trend .vt-stat span { font-size: 11.5px; color: #7a6c93; }
+  #section-virtual-trend .vt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  #section-virtual-trend .vt-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: #fff; border: 1px solid var(--vt-p-line); color: var(--vt-ink); font-weight: 700; }
+  #section-virtual-trend .vt-chip small { font-weight: 600; color: var(--vt-p-deep); }
+  #section-virtual-trend .vt-chip.top { background: linear-gradient(135deg, #b48af5, #8f63dd); border-color: transparent; color: #fff; }
+  #section-virtual-trend .vt-chip.top small { color: #f3eaff; }
+  #section-virtual-trend .vt-h4 { font-size: 13.5px; margin: 14px 0 6px; color: var(--vt-ink); }
+  #section-virtual-trend .vt-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; border: 1px solid var(--vt-p-line); border-radius: 12px; overflow: hidden; color: var(--vt-ink); }
+  #section-virtual-trend .vt-table th { background: var(--vt-p-soft); color: #5b3f8c; text-align: left; padding: 6px 8px; font-weight: 700; white-space: nowrap; }
+  #section-virtual-trend .vt-table td { padding: 6px 8px; border-top: 1px solid #efe7fb; vertical-align: top; }
+  #section-virtual-trend .vt-table td.vt-key { font-weight: 700; color: var(--vt-p-deep); white-space: nowrap; }
+  #section-virtual-trend .vt-table tr:nth-child(-n+3) td.vt-rank { color: var(--vt-p); font-weight: 800; }
+  #section-virtual-trend .vt-bar { position: relative; min-width: 90px; }
+  #section-virtual-trend .vt-bar i { position: absolute; left: 0; top: 50%; height: 8px; transform: translateY(-50%); border-radius: 6px; background: linear-gradient(90deg, #d9c2ff, var(--vt-p)); opacity: .45; }
+  #section-virtual-trend .vt-bar em { position: relative; font-style: normal; }
+  #section-virtual-trend .vt-table a { color: #5b3f8c; }
+  #section-virtual-trend .vt-help { padding: 12px 28px 18px; border-top: 1px solid var(--vt-p-line); font-size: 12.5px; color: #6f6386; }
+  #section-virtual-trend .vt-help summary { cursor: pointer; font-weight: 700; color: var(--vt-p-deep); }
+  #section-virtual-trend .vt-help ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.7; }
+  #section-virtual-trend .vt-empty { margin: 4px 0 10px; font-size: 12.5px; color: #8a7fa0; }
+  /* 버추얼 트렌드 글꼴: 제목·칩·탭은 둥근 한글(Jua), 영문·숫자는 Fredoka, 본문·표는 Pretendard 유지 */
+  #section-virtual-trend { --vt-display: "Jua", "Pretendard", sans-serif; --vt-round: "Fredoka", "Jua", "Pretendard", sans-serif; --vt-body: "Pretendard", "Apple SD Gothic Neo", sans-serif; font-family: var(--vt-body); }
+  #section-virtual-trend .vt-eyebrow { font-family: var(--vt-round); font-weight: 600; font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--vt-p-deep); }
+  #section-virtual-trend .vt-title { font-family: var(--vt-display); font-weight: 400; font-size: 28px; letter-spacing: -.01em; line-height: 1.2; margin: 6px 0 6px; display: flex; align-items: center; gap: 8px; }
+  #section-virtual-trend .vt-title-text {
+    background: linear-gradient(90deg, #6a3fb5, #b14fd6 55%, #e0609e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #section-virtual-trend .vt-sub { font-size: 13.5px; line-height: 1.6; color: #5d4f78; letter-spacing: -.005em; }
+  #section-virtual-trend .vt-run-btn { font-family: var(--vt-display); font-weight: 400; font-size: 16.5px; letter-spacing: .02em; }
+  #section-virtual-trend .vt-toggle { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+  #section-virtual-trend .vt-settings summary, #section-virtual-trend .vt-help summary { font-family: var(--vt-display); font-weight: 400; font-size: 14px; letter-spacing: .01em; }
+  #section-virtual-trend .vt-panel-head h3 { font-family: var(--vt-display); font-weight: 400; font-size: 20px; letter-spacing: .01em; }
+  #section-virtual-trend .vt-badge { font-family: var(--vt-round); font-weight: 600; font-size: 11px; letter-spacing: .02em; }
+  #section-virtual-trend .vt-status { font-size: 12.5px; letter-spacing: -.005em; }
+  #section-virtual-trend .vt-radio-inputs { font-family: var(--vt-display); font-size: 15px; }
+  #section-virtual-trend .vt-radio-inputs .radio input:checked + .name { font-weight: 400; }
+  #section-virtual-trend .vt-loader { font-family: var(--vt-display); font-weight: 400; font-size: 20px; }
+  #section-virtual-trend .vt-stat b { font-family: var(--vt-round); font-weight: 600; font-size: 24px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  #section-virtual-trend .vt-stat span { font-size: 12px; font-weight: 600; color: #7a6c93; }
+  #section-virtual-trend .vt-chip { font-family: var(--vt-display); font-weight: 400; font-size: 15px; letter-spacing: .01em; }
+  #section-virtual-trend .vt-chip small { font-family: var(--vt-round); font-weight: 600; font-size: 11.5px; }
+  #section-virtual-trend .vt-h4 { font-family: var(--vt-display); font-weight: 400; font-size: 16px; letter-spacing: .01em; color: #5b3f8c; }
+  #section-virtual-trend .vt-table { font-size: 13px; line-height: 1.55; }
+  #section-virtual-trend .vt-table th { font-family: var(--vt-round); font-weight: 600; font-size: 12px; letter-spacing: .02em; }
+  #section-virtual-trend .vt-table td.vt-rank, #section-virtual-trend .vt-bar em, #section-virtual-trend .vt-table td:nth-child(3) { font-family: var(--vt-round); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #section-virtual-trend .vt-table td.vt-key { font-size: 14px; font-weight: 800; }
+  #section-virtual-trend .vt-table a { font-weight: 600; text-decoration: none; border-bottom: 1px dashed #b9a3dc; }
+  #section-virtual-trend .vt-table a:hover { color: var(--vt-p-deep); border-bottom-style: solid; }
+  #section-virtual-trend .vt-help, #section-virtual-trend .vt-note, #section-virtual-trend .vt-empty { letter-spacing: -.005em; }
   .quicknav {
     display: none; position: fixed; right: 16px; top: 16px; bottom: 16px;
     height: auto; max-height: none; box-sizing: border-box; overflow: hidden;
@@ -1086,22 +1224,59 @@
       </div>
       <div id="adultImageGeneratorLinksList" class="external-links-list"></div>
     </div>
-    <div class="card" id="section-virtual-trend">
-      <h2>버추얼 생방송 트렌드</h2>
-      <p class="hint">
-        SOOP 공식 API(방송 리스트)로 지금 켜져 있는 버추얼 카테고리 생방송 제목을 모아 키워드를 집계합니다.
-        버튼을 누를 때만 불러옵니다. client_id는 이 브라우저에만 저장되고 서버·GitHub에는 올라가지 않습니다.
-      </p>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
-        <input id="virtualTrendClientId" type="password" autocomplete="off" placeholder="SOOP client_id (관리센터 트렌드 집계 앱)" style="flex:1 1 260px; min-width:200px; padding:8px 10px;">
-        <button id="virtualTrendSaveKeyBtn" class="perm-refresh-btn" type="button">키 저장</button>
-        <button id="virtualTrendRunBtn" class="perm-refresh-btn" type="button">트렌드 집계</button>
+    <div class="card vt-card" id="section-virtual-trend">
+      <div class="vt-hero">
+        <div>
+          <div class="vt-eyebrow">SOOP · VIRTUAL</div>
+          <h2 class="vt-title"><span class="vt-emoji" aria-hidden="true">📈</span><span class="vt-title-text">버추얼 트렌드</span></h2>
+          <p class="vt-sub">버추얼 생방송과 VOD 제목에서 지금 많이 쓰이는 말머리·해시태그·단어를 모아 봅니다.</p>
+        </div>
+        <button id="virtualTrendRunBtn" class="vt-run-btn" type="button">트렌드 집계<span class="icon" aria-hidden="true"><svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h24v24H0z" fill="none"></path><path d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z" fill="currentColor"></path></svg></span></button>
       </div>
-      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
-        <label class="hint" style="margin:0;"><input id="virtualTrendWeighted" type="checkbox" checked> 시청자 수 가중</label>
-        <span id="virtualTrendStatus" class="hint" style="margin:0;" role="status" aria-live="polite"></span>
+      <div class="vt-toolbar">
+        <label class="vt-toggle"><span class="vt-switch"><input id="virtualTrendWeighted" type="checkbox" checked><span class="vt-slider"></span></span>시청자·조회수 가중</label>
+        <label class="vt-toggle"><span class="vt-switch"><input id="virtualVodOnlyCategory" type="checkbox" checked><span class="vt-slider"></span></span>VOD는 버추얼 카테고리만</label>
+        <details class="vt-settings">
+          <summary>⚙️ API 키</summary>
+          <div class="vt-settings-body">
+            <div class="vt-input-group">
+              <input id="virtualTrendClientId" type="password" required autocomplete="off">
+              <label for="virtualTrendClientId">SOOP client_id</label>
+            </div>
+            <button id="virtualTrendSaveKeyBtn" class="perm-refresh-btn" type="button">키 저장</button>
+            <p class="vt-note">SOOP Developers의 "관리센터 트렌드 집계" 앱 client_id입니다. 이 브라우저에만 저장되고 서버·GitHub에는 올라가지 않습니다.</p>
+          </div>
+        </details>
       </div>
-      <div id="virtualTrendResult"></div>
+      <div class="vt-panels">
+        <section class="vt-panel">
+          <div class="vt-panel-head">
+            <h3><span class="vt-live-dot" aria-hidden="true"></span>지금 생방송</h3>
+            <span class="vt-badge">공식 API</span>
+          </div>
+          <div id="virtualTrendLoader" class="vt-loader" hidden aria-hidden="true"><p>집계 중</p><div class="vt-words"><span class="vt-word">생방송</span><span class="vt-word">VOD</span><span class="vt-word">키워드</span><span class="vt-word">해시태그</span><span class="vt-word">생방송</span></div></div>
+          <p id="virtualTrendStatus" class="vt-status" role="status" aria-live="polite">[트렌드 집계]를 누르면 지금 켜져 있는 버추얼 생방송을 모두 불러옵니다.</p>
+          <div id="virtualTrendResult"></div>
+        </section>
+        <section class="vt-panel">
+          <div class="vt-panel-head">
+            <h3>🎞 VOD</h3>
+            <span class="vt-badge vt-badge-warn">관리자 확장</span>
+          </div>
+          <div id="virtualVodTabs" class="vt-tabs-wrap"></div>
+          <div id="virtualVodLoader" class="vt-loader" hidden aria-hidden="true"><p>집계 중</p><div class="vt-words"><span class="vt-word">생방송</span><span class="vt-word">VOD</span><span class="vt-word">키워드</span><span class="vt-word">해시태그</span><span class="vt-word">생방송</span></div></div>
+          <p id="virtualVodStatus" class="vt-status" role="status" aria-live="polite">1일·7일·15일·30일 구간으로 나눠 볼 수 있습니다. 관리자 확장 0.9.60 이상이 필요합니다.</p>
+          <div id="virtualVodResult"></div>
+        </section>
+      </div>
+      <details class="vt-help">
+        <summary>집계 방법</summary>
+        <ul>
+          <li>생방송: SOOP 공식 API(방송 리스트)로 버추얼 카테고리의 지금 켜진 방송을 전부 불러옵니다.</li>
+          <li>VOD: SOOP 검색에서 "버추얼" VOD를 1일 200개·7일 400개·30일 1,000개씩 조회수 상위로 가져와 합칩니다. 15일은 SOOP 검색이 지원하지 않아 합친 목록에서 등록일로 잘라 냅니다. 비공식 검색이라 SOOP이 바꾸면 VOD만 실패할 수 있습니다.</li>
+          <li>[말머리]·【말머리】·&lt;말머리&gt;·#해시태그는 태그로, 나머지는 2글자 이상 단어로 셉니다. 같은 스트리머는 키워드마다 1번만 세고, 2명 이상 겹친 것만 보여 줍니다.</li>
+        </ul>
+      </details>
     </div>
   </div>
 
@@ -7779,7 +7954,7 @@
   const API = 'https://openapi.sooplive.com';
   const KEY_STORAGE = 'adminVirtualTrendClientId';
   const MAX_PAGES = 30;
-  const STOPWORDS = new Set(('방송 오늘 생방 생방송 버추얼 virtual vtuber 브이튜버 버튜버 버튜 님의 soop 숲 ' +
+  const STOPWORDS = new Set(('방송 오늘 생방 생방송 버추얼 버츄얼 버추얼방송 버튜얼 virtual vtuber 브이튜버 버튜버 버튜 님의 soop 숲 클립 다시보기 ' +
     '그리고 같이 하는 합니다 해요 하기 해보기 어서 오세요 와요 많관부 ㅎㅇ 안녕 안녕하세요 반가워요 ' +
     '할게요 갑니다 가보자 중 함 좀 더 및 the a of to and in').split(' ').filter(Boolean));
   const $ = function (id) { return document.getElementById(id); };
@@ -7840,15 +8015,16 @@
     return all;
   }
 
-  function extract(title) {
+  function extract(title, extraTags) {
     const tags = new Set();
+    (extraTags || []).forEach(function (t) { t = String(t).trim().toLowerCase(); if (t && !STOPWORDS.has(t)) tags.add(t); });
     let rest = String(title || '');
     rest = rest.replace(/\[([^\]]{1,24})\]|【([^】]{1,24})】|<([^>]{1,24})>/g, function (_, a, b, c) {
       const t = (a || b || c || '').trim().toLowerCase();
-      if (t) tags.add(t);
+      if (t && !STOPWORDS.has(t)) tags.add(t);
       return ' ';
     });
-    rest = rest.replace(/#([^\s#]{1,24})/g, function (_, t) { tags.add(t.toLowerCase()); return ' '; });
+    rest = rest.replace(/#([^\s#]{1,24})/g, function (_, t) { t = t.toLowerCase(); if (!STOPWORDS.has(t)) tags.add(t); return ' '; });
     const words = new Set();
     rest.replace(/[^0-9A-Za-z가-힣]+/g, ' ').split(' ').forEach(function (w) {
       w = w.toLowerCase();
@@ -7863,12 +8039,16 @@
     const add = function (map, key, b) {
       const views = Number(b.total_view_cnt) || 0;
       let e = map.get(key);
-      if (!e) { e = { key: key, count: 0, views: 0, score: 0, samples: [] }; map.set(key, e); }
+      if (!e) { e = { key: key, count: 0, views: 0, score: 0, samples: [], users: new Set() }; map.set(key, e); }
+      // 같은 스트리머는 키워드마다 1번만 센다(VOD 여러 개로 순위가 부풀지 않게).
+      const who = String(b.user_id || b.user_nick || '');
+      if (who && e.users.has(who)) return;
+      if (who) e.users.add(who);
       e.count += 1; e.views += views; e.score += weighted ? views : 1;
       if (e.samples.length < 3) e.samples.push(b);
     };
     list.forEach(function (b) {
-      const x = extract(b.broad_title);
+      const x = extract(b.broad_title, b.extraTags);
       x.tags.forEach(function (t) { add(tagMap, t, b); });
       x.words.forEach(function (w) { add(wordMap, w, b); });
     });
@@ -7879,23 +8059,40 @@
     return { tags: sort(tagMap), words: sort(wordMap) };
   }
 
-  function table(title, rows) {
-    if (!rows.length) return '<h3 style="margin:16px 0 6px;">' + esc(title) + '</h3><p class="hint">2개 이상 방송에서 겹친 항목이 없습니다.</p>';
-    return '<h3 style="margin:16px 0 6px;">' + esc(title) + '</h3>' +
-      '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:13px;">' +
-      '<thead><tr style="text-align:left;"><th style="padding:4px 6px;">#</th><th style="padding:4px 6px;">키워드</th>' +
-      '<th style="padding:4px 6px;">방송 수</th><th style="padding:4px 6px;">시청자 합</th><th style="padding:4px 6px;">예시 제목</th></tr></thead><tbody>' +
+  function table(title, rows, viewLabel) {
+    const head = '<h4 class="vt-h4">' + esc(title) + '</h4>';
+    if (!rows.length) return head + '<p class="vt-empty">2명 이상 겹친 항목이 없습니다.</p>';
+    const max = rows.reduce(function (m, r) { return Math.max(m, r.views); }, 0) || 1;
+    return head + '<div style="overflow-x:auto;"><table class="vt-table">' +
+      '<thead><tr><th>#</th><th>키워드</th>' +
+      '<th>' + (viewLabel ? '스트리머' : '방송') + '</th><th>' + (viewLabel || '시청자 합') + '</th><th>예시 제목</th></tr></thead><tbody>' +
       rows.map(function (r, i) {
         const samples = r.samples.map(function (b) {
-          return '<a href="https://play.sooplive.com/' + encodeURIComponent(b.user_id) + '/' + encodeURIComponent(b.broad_no) +
-            '" target="_blank" rel="noopener noreferrer">' + esc(b.user_nick) + '</a>: ' + esc(b.broad_title);
+          const href = b.link || ('https://play.sooplive.com/' + encodeURIComponent(b.user_id) + '/' + encodeURIComponent(b.broad_no));
+          return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(b.user_nick) + '</a>: ' + esc(b.broad_title);
         }).join('<br>');
-        return '<tr style="border-top:1px solid rgba(127,127,127,.25); vertical-align:top;">' +
-          '<td style="padding:4px 6px;">' + (i + 1) + '</td><td style="padding:4px 6px; font-weight:700;">' + esc(r.key) + '</td>' +
-          '<td style="padding:4px 6px;">' + r.count + '</td><td style="padding:4px 6px;">' + r.views.toLocaleString('ko-KR') + '</td>' +
-          '<td style="padding:4px 6px;">' + samples + '</td></tr>';
+        const pct = Math.max(4, Math.round(r.views / max * 100));
+        return '<tr><td class="vt-rank">' + (i + 1) + '</td><td class="vt-key">' + esc(r.key) + '</td>' +
+          '<td>' + r.count + '</td><td class="vt-bar"><i style="width:' + pct + '%"></i><em>' + r.views.toLocaleString('ko-KR') + '</em></td>' +
+          '<td>' + samples + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
+  function statsHtml(list) {
+    return '<div class="vt-stats">' + list.map(function (x) {
+      return '<div class="vt-stat"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  // 말머리·단어를 합쳐 점수 상위 10개를 칩으로(1~3위 강조).
+  function chipsHtml(t) {
+    const top = t.tags.concat(t.words).sort(function (a, b) { return b.score - a.score || b.count - a.count; })
+      .filter(function (r, i, arr) { return arr.findIndex(function (x) { return x.key === r.key; }) === i; }).slice(0, 10);
+    if (!top.length) return '';
+    return '<div class="vt-chips">' + top.map(function (r, i) {
+      return '<span class="vt-chip' + (i < 3 ? ' top' : '') + '">' + esc(r.key) + '<small>' + r.count + '</small></span>';
+    }).join('') + '</div>';
+  }
+  function busy(id, on) { const el = $(id); if (el) el.hidden = !on; }
+
 
   let lastList = null;
   function render() {
@@ -7903,29 +8100,122 @@
     const weighted = $('virtualTrendWeighted').checked;
     const t = tally(lastList.items, weighted);
     const totalViews = lastList.items.reduce(function (s, b) { return s + (Number(b.total_view_cnt) || 0); }, 0);
-    resultEl.innerHTML = '<p class="hint" style="margin:0;">' + esc(lastList.cateName) + ' · 생방송 ' + lastList.items.length +
-      '개 · 시청자 합 ' + totalViews.toLocaleString('ko-KR') + '명 · ' + esc(lastList.at) +
-      ' · 정렬: ' + (weighted ? '시청자 수 가중' : '방송 수') + '</p>' +
+    resultEl.innerHTML = statsHtml([
+        [lastList.items.length.toLocaleString('ko-KR'), '생방송'],
+        [totalViews.toLocaleString('ko-KR'), '시청자 합'],
+        [String(t.tags.length + t.words.length), '겹친 키워드'],
+      ]) + chipsHtml(t) +
       table('🏷 말머리·해시태그', t.tags) + table('🔤 제목 단어', t.words);
   }
   $('virtualTrendWeighted').addEventListener('change', render);
 
-  $('virtualTrendRunBtn').addEventListener('click', async function () {
-    const clientId = keyInput.value.trim() || localStorage.getItem(KEY_STORAGE) || '';
-    if (!clientId) { setStatus('client_id를 먼저 입력해 주세요.'); return; }
-    const btn = this; btn.disabled = true;
+
+  // ── VOD 트렌드(관리자 확장 경유) ──
+  const vodStatusEl = $('virtualVodStatus');
+  const vodResultEl = $('virtualVodResult');
+  let lastVod = null;
+  const VOD_PAGES = { '1day': 5, '1week': 10, '1month': 25 };
+  function requestVods(term) {
+    return new Promise(function (resolve, reject) {
+      const requestId = 'vt-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const timer = setTimeout(function () {
+        window.removeEventListener('message', onMsg);
+        reject(new Error('관리자 확장 응답이 없습니다. 확장(0.9.60 이상)을 설치·새로고침했는지 확인해 주세요.'));
+      }, 120000);
+      function onMsg(event) {
+        const d = event.data;
+        if (event.source !== window || !d || d.__soopVirtualVodResult !== true || d.requestId !== requestId) return;
+        clearTimeout(timer); window.removeEventListener('message', onMsg);
+        if (d.ok) resolve(d); else reject(new Error(d.error || '조회 실패'));
+      }
+      window.addEventListener('message', onMsg);
+      window.postMessage({ __soopVirtualVodRequest: true, requestId: requestId, keyword: '버추얼', pages: VOD_PAGES[term] || 10, term: term }, location.origin);
+    });
+  }
+  const VOD_WINDOWS = [{ days: 1, label: '1일' }, { days: 7, label: '7일' }, { days: 15, label: '15일' }, { days: 30, label: '30일' }];
+  let vodWindowDays = 7;
+  function regTime(v) {
+    const t = Date.parse(String(v.reg_date || '').replace(' ', 'T') + '+09:00');
+    return isNaN(t) ? 0 : t;
+  }
+  function renderVodTabs() {
+    const box = $('virtualVodTabs');
+    if (!lastVod) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="vt-radio-inputs" role="radiogroup" aria-label="VOD 집계 구간">' + VOD_WINDOWS.map(function (w) {
+      return '<label class="radio"><input type="radio" name="virtualVodWindow" value="' + w.days + '"' +
+        (w.days === vodWindowDays ? ' checked' : '') + '><span class="name">' + w.label + '</span></label>';
+    }).join('') + '</div>';
+    box.querySelectorAll('input[name="virtualVodWindow"]').forEach(function (r) {
+      r.addEventListener('change', function () { vodWindowDays = Number(r.value); renderVod(); });
+    });
+  }
+  function renderVod() {
+    if (!lastVod) return;
+    renderVodTabs();
+    const onlyCate = $('virtualVodOnlyCategory').checked;
+    const weighted = $('virtualTrendWeighted').checked;
+    const since = lastVod.fetchedAt - vodWindowDays * 86400000;
+    const inWindow = lastVod.items.filter(function (v) { return regTime(v) >= since; });
+    const items = inWindow.filter(function (v) { return !onlyCate || v.category === '버추얼'; }).map(function (v) {
+      return {
+        broad_title: v.title, total_view_cnt: v.view_cnt, user_id: v.user_id, user_nick: v.user_nick,
+        extraTags: v.hash_tags, link: 'https://vod.sooplive.com/player/' + encodeURIComponent(v.title_no),
+      };
+    });
+    const t = tally(items, weighted);
+    const vodViews = items.reduce(function (sum, v) { return sum + (Number(v.total_view_cnt) || 0); }, 0);
+    const vodUsers = new Set(items.map(function (v) { return v.user_id; })).size;
+    vodStatusEl.textContent = '최근 ' + vodWindowDays + '일 · ' + lastVod.at + ' 기준 · ' + (weighted ? '조회수 가중' : '스트리머 수') + ' 순' +
+      (onlyCate ? ' · 버추얼 카테고리만' : '');
+    vodResultEl.innerHTML = statsHtml([
+        [items.length.toLocaleString('ko-KR'), 'VOD (구간 안 ' + inWindow.length.toLocaleString('ko-KR') + ')'],
+        [vodUsers.toLocaleString('ko-KR'), '스트리머'],
+        [vodViews.toLocaleString('ko-KR'), '조회수 합'],
+      ]) + chipsHtml(t) +
+      table('🏷 말머리·해시태그', t.tags, '조회수 합') + table('🔤 제목 단어', t.words, '조회수 합');
+  }
+  $('virtualVodOnlyCategory').addEventListener('change', renderVod);
+  $('virtualTrendWeighted').addEventListener('change', renderVod);
+  async function runVod() {
     try {
-      setStatus('버추얼 카테고리 찾는 중…');
+      const merged = new Map();
+      const terms = [['1day', '1일'], ['1week', '7일'], ['1month', '30일']];
+      for (let i = 0; i < terms.length; i++) {
+        busy('virtualVodLoader', true);
+        vodStatusEl.textContent = terms[i][1] + ' 구간 불러오는 중 (' + (i + 1) + '/3)';
+        const r = await requestVods(terms[i][0]);
+        (r.items || []).forEach(function (v) { if (v.title_no && !merged.has(v.title_no)) merged.set(v.title_no, v); });
+      }
+      lastVod = { items: Array.from(merged.values()), fetchedAt: Date.now(), at: new Date().toLocaleString('ko-KR') };
+      renderVod();
+    } catch (err) {
+      vodStatusEl.textContent = 'VOD 실패: ' + (err && err.message ? err.message : err);
+    } finally {
+      busy('virtualVodLoader', false);
+    }
+  }
+
+  async function runLive() {
+    const clientId = keyInput.value.trim() || localStorage.getItem(KEY_STORAGE) || '';
+    if (!clientId) { setStatus('생방송: client_id를 먼저 입력해 주세요.'); return; }
+    try {
+      busy('virtualTrendLoader', true); setStatus('버추얼 카테고리 찾는 중…');
       const cate = await findVirtualCategory(clientId);
       const items = await fetchAllLive(clientId, cate.cate_no);
       lastList = { items: items, cateName: cate.cate_name + ' (' + cate.cate_no + ')', at: new Date().toLocaleString('ko-KR') };
       render();
-      setStatus('집계 완료');
+      setStatus(lastList.cateName + ' · ' + lastList.at + ' 기준 · ' + ($('virtualTrendWeighted').checked ? '시청자 수 가중' : '방송 수') + ' 순');
     } catch (err) {
-      setStatus('실패: ' + (err && err.message ? err.message : err));
+      setStatus('생방송 실패: ' + (err && err.message ? err.message : err));
     } finally {
-      btn.disabled = false;
+      busy('virtualTrendLoader', false);
     }
+  }
+
+  // 버튼 하나로 생방송·VOD를 동시에 집계한다(한쪽이 실패해도 다른 쪽은 그대로 표시).
+  $('virtualTrendRunBtn').addEventListener('click', async function () {
+    const btn = this; btn.disabled = true;
+    try { await Promise.allSettled([runLive(), runVod()]); } finally { btn.disabled = false; }
   });
 })();
 </script>
