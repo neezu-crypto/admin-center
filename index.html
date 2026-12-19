@@ -4582,13 +4582,20 @@
 
   // 자동 채우기 홍보글: 관리자 방송국 팬페이지 홍보 게시글(post/211779061, 2026-12-14 게시본: 미리보기를 핵심 기능 4개 사용법 영상으로 교체)과 같은 내용
   const PROMO_GAME_URL = 'https://neezu-crypto.github.io/streamer-fanpage/';
+  // 2026-12-19 홍보글의 '내 팬페이지 만들러 가기'는 게시판 주인 스트리머의 팬페이지(#/p/아이디)로 바로 연결한다.
+  //  아이디가 없거나 형식이 맞지 않으면 팬페이지 첫 화면으로 둔다(SOOP 게시판이 # 뒤를 보존함을 12-19 확인).
+  function promoFanPageUrl(soopId) {
+    const id = String(soopId || '').trim().toLowerCase();
+    return /^[a-z0-9_]{2,20}$/.test(id) ? PROMO_GAME_URL + '#/p/' + id : PROMO_GAME_URL;
+  }
   const PROMO_CREATOR_STATION_URL = 'https://www.sooplive.com/station/skftodwocks2';
 
   function buildStreamerPromoTitle(name) {
     return '좋아하는 스트리머의 공간, 팬페이지에서 만나보세요 | 🎀 스트리머 팬페이지';
   }
 
-  function buildStreamerPromoBody(name) {
+  function buildStreamerPromoBody(name, soopId) {
+    const fanPageUrl = promoFanPageUrl(soopId);
     return [
       '스트리머 팬페이지는 클로드(Claude Pro 플랜 · 월 3만 원)와 챗지피티(ChatGPT 무료 플랜)를 이용해 만들었어요.',
       'STREAMER FANPAGE',
@@ -4596,7 +4603,7 @@
       '🐰 스트리머 팬페이지',
       '방송 일정, 다시보기, 팬들의 응원까지. 흩어져 있던 내 방송 이야기를 예쁜 페이지 하나에 모아 보세요.',
       '내 팬페이지 만들러 가기　↗',
-      PROMO_GAME_URL,
+      fanPageUrl,
       'PREVIEW',
       '팬페이지 핵심 기능',
       '실제 팬페이지 화면으로 만든 사용법 영상으로 확인해 보세요.',
@@ -4627,7 +4634,7 @@
       '💸 모든 디자인까지 전부 무료예요.',
       '손그림 스티커북·포토카드 바인더·이불 덮어주기 같은 특별한 디자인도 무료로 쓸 수 있고, 다마고치도 최대 3마리까지 무료로 분양받을 수 있어요.',
       '내 팬페이지 만들러 가기　↗',
-      PROMO_GAME_URL,
+      fanPageUrl,
       '👀 시청자라면?',
       '좋아하는 스트리머를 검색하고, 일정 확인하고, 응원 한 줄 남겨 주세요!',
       '팬페이지 둘러보기　↗',
@@ -4640,7 +4647,8 @@
     ].join('\n\n');
   }
 
-  function buildStreamerPromoHtml(name) {
+  function buildStreamerPromoHtml(name, soopId) {
+    const fanPageUrl = promoFanPageUrl(soopId);
     return `<figure data-paragraph-type="IMAGE_BLOCK" style="width: 1016px"><img src="https://stimg.sooplive.com/NORMAL_BBS/5/14155005/28411793835806067.png" alt="" data-soop-primary-image="true" /></figure>
 <div data-soop-custom-block="true" style="max-width:860px;width:96%;margin:0 auto 24px;"><div style="text-align:center;"><br><br>스트리머 팬페이지는 클로드(Claude Pro 플랜 · 월 3만 원)와 챗지피티(ChatGPT 무료 플랜)를 이용해 만들었어요.<br><br><br></div><div style="margin:0;overflow:hidden;background:linear-gradient(145deg,#fffafd,#f8f4ff);border:1px solid #eadceb;border-radius:28px;box-shadow:0 12px 32px rgba(105,75,120,.12);font-family:'Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;color:#493d52;line-height:1.65;box-sizing:border-box;">
   <div style="padding:38px 32px 34px;background:linear-gradient(135deg,#51405e,#2f293b);color:#fff;text-align:center;">
@@ -4648,7 +4656,7 @@
     <div style="margin-top:15px;font-size:30px;font-weight:900;line-height:1.3;">내 방송국 옆, 팬들의 아지트</div>
     <div style="margin-top:9px;font-size:18px;font-weight:700;color:#ffeaf2;">🐰 스트리머 팬페이지</div>
     <div style="max-width:650px;margin:12px auto 0;font-size:14px;color:#e6dce9;">방송 일정, 다시보기, 팬들의 응원까지. 흩어져 있던 내 방송 이야기를 예쁜 페이지 하나에 모아 보세요.</div>
-    <div style="margin-top:24px;"> <a href="${PROMO_GAME_URL}" target="_blank" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#f39abb,#e978a5);border:1px solid #ffc5d8;border-radius:999px;box-shadow:0 6px 0 rgba(122,49,79,.35);color:#fff;text-decoration:none;font-size:14px;font-weight:900;">내 팬페이지 만들러 가기　↗</a>
+    <div style="margin-top:24px;"> <a href="${fanPageUrl}" target="_blank" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#f39abb,#e978a5);border:1px solid #ffc5d8;border-radius:999px;box-shadow:0 6px 0 rgba(122,49,79,.35);color:#fff;text-decoration:none;font-size:14px;font-weight:900;">내 팬페이지 만들러 가기　↗</a>
     </div>
   </div>
   <div style="padding:28px 28px 4px;">
@@ -4695,7 +4703,7 @@
       <div style="display:flex;gap:12px;align-items:flex-start;margin-top:9px;padding:12px 14px;background:#fff1f6;border-radius:14px;"><span style="flex:0 0 26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#e978a5;color:#fff;font-size:13px;font-weight:900;">3</span><span style="font-size:14px;color:#493d52;">자동으로 승인되면 바로 내 페이지를 꾸밀 수 있어요.</span></div>
     </div>
     <div style="max-width:560px;margin:14px auto 0;padding:14px 16px;background:#f2fbf6;border:1px solid #cfeedd;border-radius:16px;text-align:center;font-size:13px;color:#3f6b55;">💸 모든 디자인까지 전부 무료예요.<br>손그림 스티커북·포토카드 바인더·이불 덮어주기 같은 특별한 디자인도 무료로 쓸 수 있고, 다마고치도 최대 3마리까지 무료로 분양받을 수 있어요.</div>
-    <div style="margin-top:20px;text-align:center;"><a href="${PROMO_GAME_URL}" target="_blank" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#f39abb,#e978a5);border-radius:999px;box-shadow:0 6px 0 rgba(122,49,79,.35);color:#fff;text-decoration:none;font-size:14px;font-weight:900;">내 팬페이지 만들러 가기　↗</a>
+    <div style="margin-top:20px;text-align:center;"><a href="${fanPageUrl}" target="_blank" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#f39abb,#e978a5);border-radius:999px;box-shadow:0 6px 0 rgba(122,49,79,.35);color:#fff;text-decoration:none;font-size:14px;font-weight:900;">내 팬페이지 만들러 가기　↗</a>
     </div>
     <div style="margin-top:26px;padding:20px;background:linear-gradient(135deg,#f8f1ff,#fff3f8);border:1px solid #eadcf3;border-radius:22px;text-align:center;">
       <div style="font-size:17px;font-weight:900;color:#493d52;">👀 시청자라면?</div>
@@ -5286,8 +5294,8 @@
         soopId: String(item.soopId),
         writeUrl: String(item.writeUrl),
         title: buildStreamerPromoTitle(nickname),
-        body: buildStreamerPromoBody(nickname),
-        html: buildStreamerPromoHtml(nickname),
+        body: buildStreamerPromoBody(nickname, item.soopId),
+        html: buildStreamerPromoHtml(nickname, item.soopId),
       };
     });
   }
@@ -5807,8 +5815,8 @@
           openLink.dataset.soopId = item.soopId || '';
           openLink.dataset.writeUrl = item.writeUrl || '';
           openLink.dataset.promoTitle = buildStreamerPromoTitle(item.nickname || '');
-          openLink.dataset.promoBody = buildStreamerPromoBody(item.nickname || '');
-          openLink.dataset.promoHtml = buildStreamerPromoHtml(item.nickname || '');
+          openLink.dataset.promoBody = buildStreamerPromoBody(item.nickname || '', item.soopId);
+          openLink.dataset.promoHtml = buildStreamerPromoHtml(item.nickname || '', item.soopId);
         }
         openLink.addEventListener('click', function () {
           if (item.promotedCompleted) return;
