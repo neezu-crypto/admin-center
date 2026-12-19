@@ -2151,8 +2151,9 @@
       sections: ['section-lifegame-current-sponsor'],
     },
     {
-      id: 'viewer-stats', label: '고점체크', icon: '📊', role: 'admin',
-      sections: ['section-fanpage-sponsor-ads', 'section-viewer-unlock-payments', 'section-viewer-bug-reports'],
+      // 2026-12-19 고점체크 종료: 공용 버그 제보를 앞에 두고, 남은 해금·홍보 기록은 조회용으로만 둔다.
+      id: 'viewer-stats', label: '버그 제보 · 고점체크 기록', icon: '🐞', role: 'admin',
+      sections: ['section-viewer-bug-reports', 'section-viewer-unlock-payments', 'section-fanpage-sponsor-ads'],
     },
     {
       id: 'promotions', label: '스트리머 홍보 링크', icon: '📣', role: 'admin',
