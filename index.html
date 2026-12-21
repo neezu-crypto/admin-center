@@ -4803,7 +4803,8 @@
   }
 
 
-  // 자동 채우기 홍보글: 관리자 방송국 팬페이지 홍보 게시글(post/211779061, 2026-12-14 게시본: 미리보기를 핵심 기능 4개 사용법 영상으로 교체)과 같은 내용
+  // 자동 채우기 홍보글: 2026-12-22부터 몽실이 홍보 웹툰 1화(관리자 방송국 post/215951125)와 같은 구성.
+  //  이전 홍보글(post/211779061, 소개 이미지·기능 영상·버튼)은 git 기록에 있다.
   const PROMO_GAME_URL = 'https://neezu-crypto.github.io/streamer-fanpage/';
   // 2026-12-19 홍보글의 '내 팬페이지 만들러 가기'는 게시판 주인 스트리머의 팬페이지(#/p/아이디)로 바로 연결한다.
   //  아이디가 없거나 형식이 맞지 않으면 팬페이지 첫 화면으로 둔다(SOOP 게시판이 # 뒤를 보존함을 12-19 확인).
@@ -4813,87 +4814,60 @@
   }
   const PROMO_CREATOR_STATION_URL = 'https://www.sooplive.com/station/skftodwocks2';
 
+  const PROMO_IMG_BASE = 'https://stimg.sooplive.com/NORMAL_BBS/5/14155005/';
+  //  웹툰 1화 이미지(게시 순서, [파일, 폭]). 05·08은 작동 GIF로 720px.
+  const PROMO_WEBTOON_IMAGES = [
+    ['40091797885684398.png', 1016], ['64551797885697179.png', 1016], ['41591797885698780.png', 1016],
+    ['19511797885699542.png', 1016], ['93341797885700260.gif', 720], ['34381797885710587.png', 1016],
+    ['44651797885719623.png', 1016], ['74511797885720623.gif', 720], ['59981797885728013.png', 1016],
+    ['66961797885728718.png', 1016],
+  ];
+
   function buildStreamerPromoTitle(name) {
-    return '좋아하는 스트리머의 공간, 팬페이지에서 만나보세요 | 🎀 스트리머 팬페이지';
+    return "몽글몽글 몽실이 1화 '업보가 사라졌다'";
   }
 
   function buildStreamerPromoBody(name, soopId) {
     const fanPageUrl = promoFanPageUrl(soopId);
     return [
-      '스트리머 팬페이지는 클로드(Claude Pro 플랜 · 월 3만 원)와 챗지피티(ChatGPT 무료 플랜)를 이용해 만들었어요.',
-      'STREAMER FANPAGE',
-      '내 방송국 옆, 팬들의 아지트',
-      '🐰 스트리머 팬페이지',
-      '방송 일정, 다시보기, 팬들의 응원까지. 흩어져 있던 내 방송 이야기를 예쁜 페이지 하나에 모아 보세요.',
-      '내 팬페이지 만들러 가기　↗',
-      fanPageUrl,
-      'PREVIEW',
-      '팬페이지 핵심 기능',
-      '실제 팬페이지 화면으로 만든 사용법 영상으로 확인해 보세요.',
-      'NEW · 방송 연동',
-      '🎡 후원 룰렛 · 업보 정리',
-      '별풍선 후원이 오면 방송 화면에서 룰렛이 돌고, 당첨된 업보가 팬페이지에 자동으로 정리돼요.',
-      '▶ 재생 버튼을 눌러 사용법 영상을 확인해 보세요',
-      '팬 참여',
-      '👍 UP 체크',
-      'UP을 모을 SOOP 게시글과 목표 수를 등록하면, 팬들이 카드에서 바로 게시글로 가서 UP을 눌러 줘요.',
-      '▶ 재생 버튼을 눌러 사용법 영상을 확인해 보세요',
-      '내 팬페이지 만들러 가기　↗',
-      fanPageUrl,
-      '👀 시청자라면?',
-      '좋아하는 스트리머를 검색하고, 일정 확인하고, 응원 한 줄 남겨 주세요!',
-      '팬페이지 둘러보기　↗',
+      "몽글몽글 몽실이 1화 '업보가 사라졌다' (웹툰 이미지 10장)",
+      '마지막 이미지: 내 팬페이지에서 업보 정리 켜기 → ' + fanPageUrl,
+      '1화 기능 · 📋 업보 정리',
+      '룰렛 당첨 업보를 팬페이지 한곳에 모아 관리해요.',
+      '📋 붙여 넣으면 끝 · 위플랩 후원 목록에서 당첨 줄만 복사해 붙여 넣으면 업보가 자동으로 등록돼요.',
+      '✅ 완료는 버튼 한 번 · 해낸 업보는 완료를 누르면 정리되고, 실수하면 되돌리기도 돼요.',
+      '👥 팬별 · 업보별로 보기 · 누구에게 어떤 업보가 남았는지 한눈에 볼 수 있어요.',
+      '💌 시청자도 확인 · 팬페이지 후원·업보 탭에서 시청자도 진행 상황을 볼 수 있어요.',
       'DEVELOPER',
       '오목지면시그',
       '스트리머 팬페이지 개발자',
       '방송국 바로가기　↗',
       PROMO_CREATOR_STATION_URL,
-      'STREAMER FANPAGE　/　방송 정보와 팬 활동을 한곳에서',
     ].join('\n\n');
   }
 
   function buildStreamerPromoHtml(name, soopId) {
     const fanPageUrl = promoFanPageUrl(soopId);
-    return `<figure data-paragraph-type="IMAGE_BLOCK" style="width: 1016px"><img src="https://stimg.sooplive.com/NORMAL_BBS/5/14155005/28411793835806067.png" alt="" data-soop-primary-image="true" /></figure>
-<div data-soop-custom-block="true" style="max-width:860px;width:96%;margin:0 auto 24px;"><div style="text-align:center;"><br><br>스트리머 팬페이지는 클로드(Claude Pro 플랜 · 월 3만 원)와 챗지피티(ChatGPT 무료 플랜)를 이용해 만들었어요.<br><br><br></div><div style="margin:0;overflow:hidden;background:linear-gradient(145deg,#fffafd,#f8f4ff);border:1px solid #eadceb;border-radius:28px;box-shadow:0 12px 32px rgba(105,75,120,.12);font-family:'Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;color:#493d52;line-height:1.65;box-sizing:border-box;">
-  <div style="padding:38px 32px 34px;background:linear-gradient(135deg,#51405e,#2f293b);color:#fff;text-align:center;">
-    <div style="display:inline-block;padding:5px 13px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:999px;font-size:10px;font-weight:800;letter-spacing:2px;color:#ffd2e2;">STREAMER FANPAGE</div>
-    <div style="margin-top:15px;font-size:30px;font-weight:900;line-height:1.3;">내 방송국 옆, 팬들의 아지트</div>
-    <div style="margin-top:9px;font-size:18px;font-weight:700;color:#ffeaf2;">🐰 스트리머 팬페이지</div>
-    <div style="max-width:650px;margin:12px auto 0;font-size:14px;color:#e6dce9;">방송 일정, 다시보기, 팬들의 응원까지. 흩어져 있던 내 방송 이야기를 예쁜 페이지 하나에 모아 보세요.</div>
-    <div style="margin-top:24px;"> <a href="${fanPageUrl}" target="_blank" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#f39abb,#e978a5);border:1px solid #ffc5d8;border-radius:999px;box-shadow:0 6px 0 rgba(122,49,79,.35);color:#fff;text-decoration:none;font-size:14px;font-weight:900;">내 팬페이지 만들러 가기　↗</a>
-    </div>
-  </div>
-  <div style="padding:28px 28px 4px;">
-    <div style="text-align:center;font-size:11px;font-weight:800;letter-spacing:2px;color:#c07898;">PREVIEW</div>
-    <div style="margin-top:5px;text-align:center;font-size:23px;font-weight:900;color:#493d52;">팬페이지 핵심 기능</div>
-    <div style="margin-top:6px;text-align:center;font-size:13px;color:#766879;">실제 팬페이지 화면으로 만든 사용법 영상으로 확인해 보세요.</div>
-    <div style="margin-top:18px;text-align:center;"><span style="display:inline-block;padding:5px 13px;background:#fde7f0;border-radius:999px;font-size:12px;font-weight:900;color:#b23a6c;">NEW · 방송 연동</span></div>
-    <div style="margin-top:8px;text-align:center;font-size:17px;font-weight:900;color:#493d52;">🎡 후원 룰렛 · 업보 정리</div>
-    <div style="margin-top:4px;text-align:center;font-size:13px;color:#766879;">별풍선 후원이 오면 방송 화면에서 룰렛이 돌고, 당첨된 업보가 팬페이지에 자동으로 정리돼요.</div>
-    <div style="margin-top:12px;padding:8px;background:#fff;border:1px solid #eadfeb;border-radius:22px;box-shadow:0 8px 20px rgba(119,79,108,.12);">
-      <div style="position:relative;width:100%;padding-top:56.25%;overflow:hidden;border-radius:16px;background:#2f293b;"><iframe src="//vod.sooplive.com/player/215655683/embed?isAfreeca=false&amp;autoPlay=false&amp;mutePlay=false&amp;showChat=false&amp;szBjId=skftodwocks2&amp;nStationNo=14155005&amp;nBbsNo=130176835&amp;nTitleNo=215655683&amp;szCategory=00210000&amp;szPart=NORMAL&amp;type=station&amp;szSysType=html5&amp;volume=50" style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute;" allowfullscreen="" frameborder="0"></iframe></div>
-    </div>
-    <div style="margin-top:9px;text-align:center;font-size:11px;color:#ab94a4;">▶ 재생 버튼을 눌러 사용법 영상을 확인해 보세요</div>
-    <div style="margin-top:30px;text-align:center;"><span style="display:inline-block;padding:5px 13px;background:#e3eefc;border-radius:999px;font-size:12px;font-weight:900;color:#2f5f9e;">팬 참여</span></div>
-    <div style="margin-top:8px;text-align:center;font-size:17px;font-weight:900;color:#493d52;">👍 UP 체크</div>
-    <div style="margin-top:4px;text-align:center;font-size:13px;color:#766879;">UP을 모을 SOOP 게시글과 목표 수를 등록하면, 팬들이 카드에서 바로 게시글로 가서 UP을 눌러 줘요.</div>
-    <div style="margin-top:12px;padding:8px;background:#fff;border:1px solid #eadfeb;border-radius:22px;box-shadow:0 8px 20px rgba(119,79,108,.12);">
-      <div style="position:relative;width:100%;padding-top:56.25%;overflow:hidden;border-radius:16px;background:#2f293b;"><iframe src="//vod.sooplive.com/player/213794053/embed?isAfreeca=false&amp;autoPlay=false&amp;mutePlay=false&amp;showChat=false&amp;szBjId=skftodwocks2&amp;nStationNo=14155005&amp;nBbsNo=130176835&amp;nTitleNo=213794053&amp;szCategory=00210000&amp;szPart=NORMAL&amp;type=station&amp;szSysType=html5&amp;volume=50" style="border: 0; top: 0; left: 0; width: 100%; height: 100%; position: absolute;" allowfullscreen="" frameborder="0"></iframe></div>
-    </div>
-    <div style="margin-top:9px;text-align:center;font-size:11px;color:#ab94a4;">▶ 재생 버튼을 눌러 사용법 영상을 확인해 보세요</div>
-  </div>
-  <div style="padding:28px;">
-    <div style="margin-top:0;text-align:center;"><a href="${fanPageUrl}" target="_blank" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#f39abb,#e978a5);border-radius:999px;box-shadow:0 6px 0 rgba(122,49,79,.35);color:#fff;text-decoration:none;font-size:14px;font-weight:900;">내 팬페이지 만들러 가기　↗</a>
-    </div>
-    <div style="margin-top:26px;padding:20px;background:linear-gradient(135deg,#f8f1ff,#fff3f8);border:1px solid #eadcf3;border-radius:22px;text-align:center;">
-      <div style="font-size:17px;font-weight:900;color:#493d52;">👀 시청자라면?</div>
-      <div style="margin-top:6px;font-size:13px;color:#766879;">좋아하는 스트리머를 검색하고, 일정 확인하고, 응원 한 줄 남겨 주세요!</div>
-      <div style="margin-top:14px;"><a href="${PROMO_GAME_URL}" target="_blank" style="display:inline-block;padding:13px 24px;background:linear-gradient(135deg,#a58bf0,#8b6fe0);border-radius:999px;box-shadow:0 6px 0 rgba(70,49,122,.3);color:#fff;text-decoration:none;font-size:14px;font-weight:900;">팬페이지 둘러보기　↗</a>
-      </div>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin-top:20px;padding:17px 20px;background:linear-gradient(135deg,#3c3146,#211c29);border:1px solid #705d78;border-radius:22px;box-shadow:0 7px 16px rgba(56,39,65,.18);box-sizing:border-box;">
-      <div style="display:flex;align-items:center;gap:14px;min-width:0;"> <img src="https://stimg.sooplive.com/NORMAL_BBS/5/14155005/77341793836111103.png" alt="오목지면시그 프로필" style="display:block;width:76px;height:76px;flex:0 0 auto;object-fit:cover;border:3px solid #f2c77c;border-radius:50%;background:#fff;" data-soop-image-id="4">
+    const last = PROMO_WEBTOON_IMAGES.length - 1;
+    const figures = PROMO_WEBTOON_IMAGES.map(([file, width], index) => {
+      const primary = index === 0 ? ' data-soop-primary-image="true"' : '';
+      const img = `<img src="${PROMO_IMG_BASE}${file}" alt=""${primary} />`;
+      const body = index === last ? `<a href="${fanPageUrl}" target="_blank">${img}</a>` : img;
+      return `<figure data-paragraph-type="IMAGE_BLOCK" style="width: ${width}px; margin-left: auto; margin-right: auto">${body}</figure>`;
+    }).join('\n');
+    const row = (emoji, title, desc) => `<div style="display:flex;gap:12px;align-items:flex-start;margin-top:12px;text-align:left;"><div style="flex:0 0 auto;width:34px;height:34px;line-height:34px;text-align:center;background:#fff;border:1px solid #f3cfdc;border-radius:50%;font-size:16px;">${emoji}</div><div style="min-width:0;"><div style="font-size:15px;font-weight:900;color:#4a3a44;">${title}</div><div style="margin-top:2px;font-size:13px;color:#7a6872;">${desc}</div></div></div>`;
+    return `<p data-paragraph-type="TEXT_BLOCK" style="text-align: center"></p>
+${figures}
+<div data-soop-custom-block="true" style="max-width:860px;width:96%;margin:28px auto 0;"><div style="padding:24px 26px;background:linear-gradient(135deg,#fff6f9,#fdf1ff);border:1px solid #f0d6e2;border-radius:22px;box-sizing:border-box;">
+<div style="text-align:center;"><div style="display:inline-block;padding:4px 12px;background:#f39abb;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:1.8px;color:#fff;">1화 기능</div><div style="margin-top:8px;font-size:20px;font-weight:900;color:#4a3a44;">📋 업보 정리</div><div style="margin-top:4px;font-size:13px;color:#7a6872;">룰렛 당첨 업보를 팬페이지 한곳에 모아 관리해요.</div></div>
+${row('📋', '붙여 넣으면 끝', '위플랩 후원 목록에서 당첨 줄만 복사해 붙여 넣으면 업보가 자동으로 등록돼요.')}
+${row('✅', '완료는 버튼 한 번', '해낸 업보는 완료를 누르면 정리되고, 실수하면 되돌리기도 돼요.')}
+${row('👥', '팬별 · 업보별로 보기', '누구에게 어떤 업보가 남았는지 한눈에 볼 수 있어요.')}
+${row('💌', '시청자도 확인', '팬페이지 후원·업보 탭에서 시청자도 진행 상황을 볼 수 있어요.')}
+</div></div>
+<div data-soop-custom-block="true" style="max-width:860px;width:96%;margin:0 auto 24px;"><div style="text-align:center;"><br><br><br></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:17px 20px;background:linear-gradient(135deg,#3c3146,#211c29);border:1px solid #705d78;border-radius:22px;box-shadow:0 7px 16px rgba(56,39,65,.18);box-sizing:border-box;">
+      <div style="display:flex;align-items:center;gap:14px;min-width:0;"> <img src="${PROMO_IMG_BASE}77341793836111103.png" alt="오목지면시그 프로필" style="display:block;width:76px;height:76px;flex:0 0 auto;object-fit:cover;border:3px solid #f2c77c;border-radius:50%;background:#fff;">
         <div style="min-width:0;">
           <div style="font-size:10px;font-weight:800;letter-spacing:1.8px;color:#f2c77c;">DEVELOPER</div>
           <div style="margin-top:3px;font-size:19px;font-weight:900;color:#fff4d5;">오목지면시그</div>
@@ -4901,9 +4875,7 @@
         </div>
       </div> <a href="${PROMO_CREATOR_STATION_URL}" target="_blank" style="display:inline-block;padding:11px 17px;background:#f2c77c;border:1px solid #ffe6a8;border-radius:999px;box-shadow:0 4px 0 rgba(123,87,24,.55);color:#33250d;text-decoration:none;font-size:13px;font-weight:900;">방송국 바로가기　↗</a>
     </div>
-    <div style="margin-top:18px;text-align:center;font-size:10px;letter-spacing:1px;color:#ab94a4;">STREAMER FANPAGE　/　방송 정보와 팬 활동을 한곳에서</div>
-  </div>
-</div></div>`;
+</div>`;
   }
 
   function renderStreamerPromoDraft() {
