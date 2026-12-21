@@ -4809,7 +4809,7 @@
   //  아이디가 없거나 형식이 맞지 않으면 팬페이지 첫 화면으로 둔다(SOOP 게시판이 # 뒤를 보존함을 12-19 확인).
   function promoFanPageUrl(soopId) {
     const id = String(soopId || '').trim().toLowerCase();
-    return /^[a-z0-9_]{2,20}$/.test(id) ? PROMO_GAME_URL + '#/p/' + id : PROMO_GAME_URL;
+    return /^[a-z0-9_]{2,20}$/.test(id) ? PROMO_GAME_URL + '#/p/' + id + '/upbo' : PROMO_GAME_URL;
   }
   const PROMO_CREATOR_STATION_URL = 'https://www.sooplive.com/station/skftodwocks2';
 
