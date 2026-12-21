@@ -791,6 +791,57 @@
   @media (max-width: 1400px) {
     .quicknav { display: none !important; }
   }
+
+/* devbar 구성 — uiverse.io 디자인 참고(MIT): 카드 Pradeepsaranbishnoi, 입력 Maximinodotpy,
+   저장·삭제 버튼 Voxybuns, 추가 버튼 adamgiebl. 이 영역(#section-devbar)에만 적용. */
+#section-devbar .dvb-preview { display:flex; flex-wrap:wrap; gap:6px; padding:8px; margin:4px 0 16px; border-radius:999px; background:#ece6d8; box-shadow: inset 3px 3px 7px rgba(0,0,0,.08), inset -3px -3px 7px rgba(255,255,255,.8); }
+#section-devbar .dvb-chip { padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:600; color:#6b6458; }
+#section-devbar .dvb-chip:first-child { background:#fff; color:#1c1a17; box-shadow: 2px 2px 6px rgba(0,0,0,.12); }
+#section-devbar .dvb-list { display:grid; gap:14px; }
+#section-devbar .dvb-card { position:relative; padding:16px 16px 14px; border-radius:22px; background:#f7f3ea; box-shadow: 6px 6px 14px rgba(0,0,0,.09), -6px -6px 14px rgba(255,255,255,.9); transition: transform .2s ease, box-shadow .2s ease; }
+#section-devbar .dvb-card:hover { transform: translateY(-2px); box-shadow: 8px 10px 20px rgba(0,0,0,.12), -6px -6px 14px rgba(255,255,255,.9); }
+#section-devbar .dvb-head { display:flex; align-items:center; gap:10px; margin-bottom:6px; min-width:0; }
+#section-devbar .dvb-order { flex:none; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; background:linear-gradient(135deg,#ffb35c,#ff6a3d); color:#fff; font-weight:800; font-size:13px; box-shadow:0 3px 8px rgba(255,106,61,.35); }
+#section-devbar .dvb-title { font-weight:800; font-size:15px; color:#1c1a17; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#section-devbar .dvb-id { flex:none; margin-left:auto; padding:2px 9px; border-radius:999px; background:#e6dfcf; color:#6b6458; font:600 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+#section-devbar .dvb-fields { display:grid; grid-template-columns: minmax(110px,1fr) minmax(180px,2.2fr) 78px; gap:10px; }
+#section-devbar .dvb-field { position:relative; margin-top:8px; min-width:0; }
+#section-devbar .dvb-field input { width:100%; box-sizing:border-box; font-size:13.5px; padding:.8em .9em; outline:none; border:2px solid #d6cfbf; background:transparent; border-radius:14px; color:#1c1a17; transition:border-color .15s ease; }
+#section-devbar .dvb-field label { position:absolute; left:0; top:0; padding:.8em; margin-left:.4em; font-size:13px; pointer-events:none; color:#8a8274; transition:all .3s ease; }
+#section-devbar .dvb-field input:focus { border-color:#ff8a4c; }
+#section-devbar .dvb-field input:focus + label, #section-devbar .dvb-field input:not(:placeholder-shown) + label { transform: translateY(-50%) scale(.85); margin-left:.9em; padding:.1em .45em; background:#f7f3ea; color:#8a8274; font-weight:700; }
+#section-devbar .dvb-field input:focus + label { color:#e0682a; }
+#section-devbar .dvb-add .dvb-field input:focus + label, #section-devbar .dvb-add .dvb-field input:not(:placeholder-shown) + label { background:#fbf8f1; }
+#section-devbar .dvb-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:12px; }
+#section-devbar .dvb-btn3d { --r:.75em; --c:#fffaf0; --o:#1c1a17; font-size:13px; font-weight:800; border:none; cursor:pointer; padding:0; border-radius:var(--r); background:var(--o); }
+#section-devbar .dvb-btn3d > span { display:block; box-sizing:border-box; border:2px solid var(--o); border-radius:var(--r); padding:.55em 1.3em; background:var(--c); color:var(--o); transform:translateY(-.2em); transition: transform .1s ease; }
+#section-devbar .dvb-btn3d:hover > span { transform:translateY(-.33em); }
+#section-devbar .dvb-btn3d:active > span { transform:translateY(0); }
+#section-devbar .dvb-btn3d.is-danger { --o:#c2413b; --c:#fff3f1; }
+#section-devbar .dvb-add { margin-top:18px; padding:16px; border-radius:22px; border:2px dashed #d6cfbf; background:transparent; }
+#section-devbar .dvb-add-hint { font-size:12px; color:#8a8274; line-height:1.5; margin:2px 0 4px; }
+#section-devbar .dvb-fields.is-new { grid-template-columns: minmax(110px,1fr) minmax(110px,1fr) minmax(180px,2fr) 78px; }
+#section-devbar .dvb-send { font:inherit; font-size:14px; font-weight:700; background:#ff6a3d; color:#fff; padding:.65em 1.1em .65em .9em; display:flex; align-items:center; border:none; border-radius:16px; overflow:hidden; cursor:pointer; transition: all .2s; }
+#section-devbar .dvb-send span { display:block; margin-left:.35em; transition: all .3s ease-in-out; }
+#section-devbar .dvb-send svg { display:block; transform-origin:center; transition: transform .3s ease-in-out; }
+#section-devbar .dvb-send:hover .dvb-send-ico { animation: dvb-fly .6s ease-in-out infinite alternate; }
+#section-devbar .dvb-send:hover svg { transform: translateX(1.6em) rotate(45deg) scale(1.1); }
+#section-devbar .dvb-send:hover span { transform: translateX(5em); }
+#section-devbar .dvb-send:active { transform: scale(.95); }
+@keyframes dvb-fly { from { transform: translateY(.1em); } to { transform: translateY(-.1em); } }
+#section-devbar .dvb-grip { flex:none; width:28px; height:30px; display:grid; place-items:center; margin-left:-4px; border-radius:10px; color:#a59d8e; cursor:grab; touch-action:none; user-select:none; font-size:18px; line-height:1; }
+#section-devbar .dvb-grip:hover { background:#ece6d8; color:#6b6458; }
+#section-devbar .dvb-card.is-dragging { z-index:5; cursor:grabbing; transform:scale(1.02); box-shadow: 14px 18px 30px rgba(0,0,0,.18), -6px -6px 14px rgba(255,255,255,.9); transition:none; }
+#section-devbar .dvb-list.is-sorting .dvb-card:not(.is-dragging) { transition: transform .18s ease; }
+#section-devbar .dvb-list.is-saving { opacity:.6; pointer-events:none; }
+#section-devbar .dvb-sort-status { min-height:18px; margin:-6px 0 8px; font-size:12px; color:#8a8274; }
+@media (max-width: 640px) {
+  #section-devbar .dvb-fields, #section-devbar .dvb-fields.is-new { grid-template-columns: 1fr 1fr; }
+  #section-devbar .dvb-field.is-url { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #section-devbar .dvb-card, #section-devbar .dvb-btn3d > span, #section-devbar .dvb-send, #section-devbar .dvb-send * { transition:none !important; animation:none !important; }
+}
 </style>
 </head>
 <body data-ss-series="admincenter-2026" data-ssroom="skftod2-adm">
@@ -4364,35 +4415,157 @@
 
   const DEVBAR_INPUT_STYLE = 'background:#f5f1e8; border:1px solid rgba(20,20,22,0.12); color:#1c1a17; padding:6px 8px; border-radius: 12px; font-size:12.5px;';
 
+  function devbarField(id, label, value, extraClass, type) {
+    return '<div class="dvb-field' + (extraClass ? ' ' + extraClass : '') + '">' +
+      '<input id="' + id + '" type="' + (type || 'text') + '" placeholder=" " autocomplete="off" value="' + escapeHtml(value == null ? '' : String(value)) + '">' +
+      '<label for="' + id + '">' + label + '</label></div>';
+  }
+
+  //  카드 손잡이(⠿)로 끌어서 순서를 바꾼다. 마우스·터치 모두 pointer 이벤트로 처리하고,
+  // 놓으면 1부터 다시 매긴 순서 중 바뀐 링크만 setDevbarLink로 저장한다(이름·주소는 저장된 값 유지).
+  let devbarSortMessage = '';
+  function setupDevbarSorting(list, statusEl) {
+    function cards() { return Array.from(list.querySelectorAll('.dvb-card')); }
+    function updatePreview() {
+      const chips = devbarLinksListEl.querySelector('.dvb-preview');
+      if (!chips) return;
+      chips.innerHTML = cards().map(function (c) {
+        const d = devbarLinksData[c.dataset.gameId] || {};
+        return '<span class="dvb-chip">' + escapeHtml(d.label || c.dataset.gameId) + '</span>';
+      }).join('');
+    }
+    async function saveOrder() {
+      const ids = cards().map(function (c) { return c.dataset.gameId; });
+      const changed = ids.map(function (id, i) { return { id: id, order: i + 1 }; })
+        .filter(function (x) { return Number((devbarLinksData[x.id] || {}).order) !== x.order; });
+      if (!changed.length) { statusEl.textContent = ''; return; }
+      list.classList.add('is-saving');
+      statusEl.textContent = '순서 저장 중... (' + changed.length + '개)';
+      try {
+        for (const x of changed) {
+          const d = devbarLinksData[x.id] || {};
+          await setDevbarLinkFn({ gameId: x.id, label: d.label || '', url: d.url || '', order: x.order });
+        }
+        devbarSortMessage = '순서를 저장했어요.';
+        setTimeout(function () { devbarSortMessage = ''; const el = devbarLinksListEl.querySelector('.dvb-sort-status'); if (el) el.textContent = ''; }, 4000);
+      } catch (err) {
+        console.error('devbar 순서 저장 실패:', err);
+        window.alert('순서 저장에 실패했습니다: ' + (err && err.message ? err.message : err));
+      }
+      refreshDevbarLinks();
+    }
+    cards().forEach(function (card) {
+      const grip = card.querySelector('.dvb-grip');
+      if (!grip) return;
+      grip.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.preventDefault();
+        grip.setPointerCapture(e.pointerId);
+        const startOrder = cards().map(function (c) { return c.dataset.gameId; }).join();
+        let lastY = e.clientY;
+        let offset = 0;
+        card.classList.add('is-dragging');
+        list.classList.add('is-sorting');
+        function onMove(ev) {
+          offset += ev.clientY - lastY;
+          lastY = ev.clientY;
+          card.style.transform = 'translateY(' + offset + 'px) scale(1.02)';
+          const others = cards().filter(function (c) { return c !== card; });
+          for (const other of others) {
+            const r = other.getBoundingClientRect();
+            const mid = r.top + r.height / 2;
+            const before = card.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_PRECEDING;
+            const cr = card.getBoundingClientRect();
+            if (before && cr.top < mid) {
+              const h = card.getBoundingClientRect().top;
+              list.insertBefore(card, other);
+              offset -= card.getBoundingClientRect().top - h;
+              card.style.transform = 'translateY(' + offset + 'px) scale(1.02)';
+              updatePreview();
+              break;
+            }
+            if (!before && cr.bottom > mid) {
+              const h = card.getBoundingClientRect().top;
+              list.insertBefore(card, other.nextSibling);
+              offset -= card.getBoundingClientRect().top - h;
+              card.style.transform = 'translateY(' + offset + 'px) scale(1.02)';
+              updatePreview();
+              break;
+            }
+          }
+        }
+        function onUp() {
+          grip.removeEventListener('pointermove', onMove);
+          grip.removeEventListener('pointerup', onUp);
+          grip.removeEventListener('pointercancel', onUp);
+          card.classList.remove('is-dragging');
+          list.classList.remove('is-sorting');
+          card.style.transform = '';
+          if (cards().map(function (c) { return c.dataset.gameId; }).join() !== startOrder) saveOrder();
+        }
+        grip.addEventListener('pointermove', onMove);
+        grip.addEventListener('pointerup', onUp);
+        grip.addEventListener('pointercancel', onUp);
+      });
+      //  키보드: 손잡이에 초점을 두고 위·아래 화살표로 한 칸씩 옮긴다.
+      grip.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        const sib = e.key === 'ArrowUp' ? card.previousElementSibling : card.nextElementSibling;
+        if (!sib || !sib.classList.contains('dvb-card')) return;
+        if (e.key === 'ArrowUp') list.insertBefore(card, sib); else list.insertBefore(sib, card);
+        updatePreview();
+        grip.focus();
+        clearTimeout(list._dvbKeyTimer);
+        list._dvbKeyTimer = setTimeout(saveOrder, 900);
+      });
+    });
+  }
+
   function renderDevbarLinksList() {
     devbarLinksListEl.innerHTML = '';
     const entries = Object.keys(devbarLinksData)
       .map(function (id) { return Object.assign({ id: id }, devbarLinksData[id]); })
       .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
 
+    //  실제 devbar에 보이는 순서 미리보기(알약 줄).
+    if (entries.length) {
+      const preview = document.createElement('div');
+      preview.className = 'dvb-preview';
+      preview.setAttribute('aria-label', 'devbar 표시 순서 미리보기');
+      preview.innerHTML = entries.map(function (link) { return '<span class="dvb-chip">' + escapeHtml(link.label || link.id) + '</span>'; }).join('');
+      devbarLinksListEl.appendChild(preview);
+    }
+
+    const list = document.createElement('div');
+    list.className = 'dvb-list';
     if (!entries.length) {
-      devbarLinksListEl.appendChild(Object.assign(document.createElement('div'), {
+      list.appendChild(Object.assign(document.createElement('div'), {
         className: 'empty-state', textContent: '등록된 링크가 없습니다. 아래에서 추가하세요.',
       }));
     }
     entries.forEach(function (link) {
       const row = document.createElement('div');
-      row.className = 'verif-row';
-      row.style.flexWrap = 'wrap';
+      row.className = 'dvb-card';
+      row.dataset.gameId = link.id;
       const labelId = 'devbarLabel-' + link.id;
       const urlId = 'devbarUrl-' + link.id;
       const orderId = 'devbarOrder-' + link.id;
       row.innerHTML =
-        '<div class="verif-info" style="flex:1 1 100%;"><b>gameId: ' + escapeHtml(link.id) + '</b></div>' +
-        '<div style="display:flex; gap:6px; flex-wrap:wrap; flex:1 1 100%; margin-top:6px;">' +
-        '<input id="' + labelId + '" placeholder="표시 이름" value="' + escapeHtml(link.label || '') + '" style="flex:1; min-width:120px; ' + DEVBAR_INPUT_STYLE + '">' +
-        '<input id="' + urlId + '" placeholder="https://..." value="' + escapeHtml(link.url || '') + '" style="flex:2; min-width:200px; ' + DEVBAR_INPUT_STYLE + '">' +
-        '<input id="' + orderId + '" type="number" placeholder="순서" value="' + (link.order != null ? link.order : 0) + '" style="width:64px; ' + DEVBAR_INPUT_STYLE + '">' +
-        '<button class="perm-refresh-btn" type="button">저장</button>' +
-        '<button class="perm-refresh-btn" type="button" style="border-color:#e2554f; color:#e2554f;">삭제</button>' +
+        '<div class="dvb-head"><span class="dvb-grip" role="button" tabindex="0" aria-label="끌어서 순서 바꾸기(키보드: 위·아래 화살표)" title="끌어서 순서 바꾸기">⠿</span><span class="dvb-order">' + escapeHtml(String(link.order != null ? link.order : 0)) + '</span>' +
+        '<span class="dvb-title">' + escapeHtml(link.label || link.id) + '</span>' +
+        '<span class="dvb-id">' + escapeHtml(link.id) + '</span></div>' +
+        '<div class="dvb-fields">' +
+        devbarField(labelId, '표시 이름', link.label || '') +
+        devbarField(urlId, '주소', link.url || '', 'is-url') +
+        devbarField(orderId, '순서', link.order != null ? link.order : 0, '', 'number') +
+        '</div>' +
+        '<div class="dvb-actions">' +
+        '<button class="dvb-btn3d is-danger" type="button"><span>삭제</span></button>' +
+        '<button class="dvb-btn3d" type="button"><span>저장</span></button>' +
         '</div>';
       const buttons = row.querySelectorAll('button');
-      buttons[0].addEventListener('click', function () {
+      buttons[1].addEventListener('click', function () {
         const label = document.getElementById(labelId).value;
         const url = document.getElementById(urlId).value;
         const order = document.getElementById(orderId).value;
@@ -4403,7 +4576,7 @@
           window.alert('저장에 실패했습니다: ' + (err && err.message ? err.message : err));
         });
       });
-      buttons[1].addEventListener('click', function () {
+      buttons[0].addEventListener('click', function () {
         if (!window.confirm('"' + link.id + '" 링크를 삭제할까요? 모든 페이지에서 즉시 사라집니다.')) return;
         deleteDevbarLinkFn({ gameId: link.id }).then(function () {
           refreshDevbarLinks();
@@ -4412,23 +4585,31 @@
           window.alert('삭제에 실패했습니다: ' + (err && err.message ? err.message : err));
         });
       });
-      devbarLinksListEl.appendChild(row);
+      list.appendChild(row);
     });
+    const sortStatus = document.createElement('div');
+    sortStatus.className = 'dvb-sort-status';
+    sortStatus.setAttribute('aria-live', 'polite');
+    sortStatus.textContent = devbarSortMessage;
+    devbarLinksListEl.appendChild(sortStatus);
+    devbarLinksListEl.appendChild(list);
+    setupDevbarSorting(list, sortStatus);
 
     // 새 게임 출시 시 코드 배포 없이 바로 링크를 늘릴 수 있는 추가 폼.
     const addRow = document.createElement('div');
-    addRow.className = 'verif-row';
-    addRow.style.flexWrap = 'wrap';
+    addRow.className = 'dvb-add';
     addRow.innerHTML =
-      '<div class="verif-info" style="flex:1 1 100%;"><b>새 링크 추가</b>' +
-      '<span>gameId는 영문/숫자/-/_ 조합(예: newGame) — 각 페이지의 devbar 로더 스크립트에 이 id를 자기 자신 제외 대상으로 넣어줘야 그 페이지에서 자기 링크가 자동으로 숨겨집니다.</span></div>' +
-      '<div style="display:flex; gap:6px; flex-wrap:wrap; flex:1 1 100%; margin-top:6px;">' +
-      '<input id="devbarNewGameId" placeholder="gameId (예: newGame)" style="flex:1; min-width:120px; ' + DEVBAR_INPUT_STYLE + '">' +
-      '<input id="devbarNewLabel" placeholder="표시 이름" style="flex:1; min-width:120px; ' + DEVBAR_INPUT_STYLE + '">' +
-      '<input id="devbarNewUrl" placeholder="https://..." style="flex:2; min-width:200px; ' + DEVBAR_INPUT_STYLE + '">' +
-      '<input id="devbarNewOrder" type="number" placeholder="순서" value="' + entries.length + '" style="width:64px; ' + DEVBAR_INPUT_STYLE + '">' +
-      '<button class="perm-refresh-btn" type="button">추가</button>' +
-      '</div>';
+      '<div class="dvb-head"><span class="dvb-title">새 링크 추가</span></div>' +
+      '<p class="dvb-add-hint">gameId는 영문/숫자/-/_ 조합(예: newGame) — 각 페이지의 devbar 로더 스크립트에 이 id를 자기 자신 제외 대상으로 넣어줘야 그 페이지에서 자기 링크가 자동으로 숨겨집니다.</p>' +
+      '<div class="dvb-fields is-new">' +
+      devbarField('devbarNewGameId', 'gameId', '') +
+      devbarField('devbarNewLabel', '표시 이름', '') +
+      devbarField('devbarNewUrl', '주소 https://...', '', 'is-url') +
+      devbarField('devbarNewOrder', '순서', entries.length, '', 'number') +
+      '</div>' +
+      '<div class="dvb-actions"><button class="dvb-send" type="button">' +
+      '<div class="dvb-send-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" d="M0 0h24v24H0z"></path><path fill="currentColor" d="M1.946 9.315c-.522-.174-.527-.455.01-.634l19.087-6.362c.529-.176.832.12.684.638l-5.454 19.086c-.15.529-.455.547-.679.045L12 14l6-8-8 6-8.054-2.685z"></path></svg></div>' +
+      '<span>추가</span></button></div>';
     addRow.querySelector('button').addEventListener('click', function () {
       const gameId = document.getElementById('devbarNewGameId').value;
       const label = document.getElementById('devbarNewLabel').value;
