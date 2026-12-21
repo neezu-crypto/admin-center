@@ -4460,13 +4460,13 @@
       grip.addEventListener('pointerdown', function (e) {
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         e.preventDefault();
-        grip.setPointerCapture(e.pointerId);
         const startOrder = cards().map(function (c) { return c.dataset.gameId; }).join();
         let lastY = e.clientY;
         let offset = 0;
         card.classList.add('is-dragging');
         list.classList.add('is-sorting');
         function onMove(ev) {
+          if (ev.pointerId !== e.pointerId) return;
           offset += ev.clientY - lastY;
           lastY = ev.clientY;
           card.style.transform = 'translateY(' + offset + 'px) scale(1.02)';
@@ -4494,18 +4494,20 @@
             }
           }
         }
-        function onUp() {
-          grip.removeEventListener('pointermove', onMove);
-          grip.removeEventListener('pointerup', onUp);
-          grip.removeEventListener('pointercancel', onUp);
+        function onUp(ev) {
+          if (ev && ev.pointerId !== e.pointerId) return;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
           card.classList.remove('is-dragging');
           list.classList.remove('is-sorting');
           card.style.transform = '';
           if (cards().map(function (c) { return c.dataset.gameId; }).join() !== startOrder) saveOrder();
         }
-        grip.addEventListener('pointermove', onMove);
-        grip.addEventListener('pointerup', onUp);
-        grip.addEventListener('pointercancel', onUp);
+        //  카드를 DOM에서 옮기면 손잡이의 pointer capture가 풀리므로 창 전체에서 받는다.
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
       });
       //  키보드: 손잡이에 초점을 두고 위·아래 화살표로 한 칸씩 옮긴다.
       grip.addEventListener('keydown', function (e) {
