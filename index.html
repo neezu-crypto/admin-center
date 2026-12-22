@@ -4824,6 +4824,9 @@
     ['95661797917110822.png', 1016],
   ];
 
+  //  1화 배경음악 VOD(215971249). replayType=0은 같은 영상 반복(PC·모바일에서 남의 추천 영상 자동 재생을 막음).
+  const PROMO_WEBTOON_BGM_URL = '//vod.sooplive.com/player/215971249/embed?isAfreeca=false&autoPlay=true&mutePlay=false&showChat=false&szBjId=skftodwocks2&nStationNo=14155005&nBbsNo=130176835&nTitleNo=215971249&szCategory=00010000&szPart=NORMAL&type=station&szSysType=html5&isRecommendShow=false&isEndRecommendShow=false&replayType=0';
+
   function buildStreamerPromoTitle(name) {
     return "몽글몽글 몽실이 1화 '업보가 사라졌다'";
   }
@@ -4831,7 +4834,7 @@
   function buildStreamerPromoBody(name, soopId) {
     const fanPageUrl = promoFanPageUrl(soopId);
     return [
-      "몽글몽글 몽실이 1화 '업보가 사라졌다' (웹툰 이미지 10장)",
+      "몽글몽글 몽실이 1화 '업보가 사라졌다' (배경음악 영상 + 웹툰 이미지 10장)",
       '1화 기능 · 📋 업보 정리',
       '룰렛 당첨 업보를 팬페이지 한곳에 모아 관리해요.',
       '📋 붙여 넣으면 끝 · 위플랩 후원 목록에서 당첨 줄만 복사해 붙여 넣으면 업보가 자동으로 등록돼요.',
@@ -4855,7 +4858,10 @@
       return `<figure data-paragraph-type="IMAGE_BLOCK" style="width: ${width}px; margin-left: auto; margin-right: auto">${img}</figure>`;
     }).join('\n');
     const row = (emoji, title, desc) => `<div style="display:flex;gap:12px;align-items:flex-start;margin-top:12px;text-align:left;"><div style="flex:0 0 auto;width:34px;height:34px;line-height:34px;text-align:center;background:#fff;border:1px solid #f3cfdc;border-radius:50%;font-size:16px;">${emoji}</div><div style="min-width:0;"><div style="font-size:15px;font-weight:900;color:#4a3a44;">${title}</div><div style="margin-top:2px;font-size:13px;color:#7a6872;">${desc}</div></div></div>`;
-    return `<p data-paragraph-type="TEXT_BLOCK" style="text-align: center"></p>
+    const bgmUrl = PROMO_WEBTOON_BGM_URL.replace(/&/g, '&amp;');
+    const bgm = `<div data-oembed-url="${bgmUrl}" data-paragraph-type="EMBED_BLOCK" style="width: 100%; aspect-ratio: 16 / 9"><div class="soop-embed-wrapper" style="width: 100%; height: 100%"><iframe src="${bgmUrl}" style="border: 0px; top: 0px; left: 0px; position: absolute;" allowfullscreen="" scrolling="no" allow="autoplay; encrypted-media; accelerometer; gyroscope; picture-in-picture" width="100%" height="100%"></iframe></div></div>`;
+    return `${bgm}
+<p data-paragraph-type="TEXT_BLOCK" style="text-align: center"></p>
 ${figures}
 <div data-soop-custom-block="true" style="max-width:860px;width:96%;margin:28px auto 0;"><div style="padding:24px 26px;background:linear-gradient(135deg,#fff6f9,#fdf1ff);border:1px solid #f0d6e2;border-radius:22px;box-sizing:border-box;">
 <div style="text-align:center;"><div style="display:inline-block;padding:4px 12px;background:#f39abb;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:1.8px;color:#fff;">1화 기능</div><div style="margin-top:8px;font-size:20px;font-weight:900;color:#4a3a44;">📋 업보 정리</div><div style="margin-top:4px;font-size:13px;color:#7a6872;">룰렛 당첨 업보를 팬페이지 한곳에 모아 관리해요.</div></div>
