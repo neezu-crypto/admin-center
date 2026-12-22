@@ -4821,7 +4821,7 @@
     ['40091797885684398.png', 1016], ['64551797885697179.png', 1016], ['41591797885698780.png', 1016],
     ['10011797914776123.png', 1016], ['93341797885700260.gif', 720], ['43421797914776688.png', 1016],
     ['44651797885719623.png', 1016], ['80731797914777569.gif', 720], ['48431797914783164.png', 1016],
-    ['98121797914784096.png', 1016],
+    ['95661797917110822.png', 1016],
   ];
 
   function buildStreamerPromoTitle(name) {
@@ -4832,13 +4832,13 @@
     const fanPageUrl = promoFanPageUrl(soopId);
     return [
       "몽글몽글 몽실이 1화 '업보가 사라졌다' (웹툰 이미지 10장)",
-      '마지막 이미지: 내 팬페이지에서 업보 정리 켜기 → ' + fanPageUrl,
       '1화 기능 · 📋 업보 정리',
       '룰렛 당첨 업보를 팬페이지 한곳에 모아 관리해요.',
       '📋 붙여 넣으면 끝 · 위플랩 후원 목록에서 당첨 줄만 복사해 붙여 넣으면 업보가 자동으로 등록돼요.',
       '✅ 완료는 버튼 한 번 · 해낸 업보는 완료를 누르면 정리되고, 실수하면 되돌리기도 돼요.',
       '👥 팬별 · 업보별로 보기 · 누구에게 어떤 업보가 남았는지 한눈에 볼 수 있어요.',
       '💌 시청자도 확인 · 팬페이지 후원·업보 탭에서 시청자도 진행 상황을 볼 수 있어요.',
+      '내 팬페이지에서 업보 정리 켜기 → ' + fanPageUrl,
       'DEVELOPER',
       '오목지면시그',
       '스트리머 팬페이지 개발자',
@@ -4849,12 +4849,10 @@
 
   function buildStreamerPromoHtml(name, soopId) {
     const fanPageUrl = promoFanPageUrl(soopId);
-    const last = PROMO_WEBTOON_IMAGES.length - 1;
     const figures = PROMO_WEBTOON_IMAGES.map(([file, width], index) => {
       const primary = index === 0 ? ' data-soop-primary-image="true"' : '';
       const img = `<img src="${PROMO_IMG_BASE}${file}" alt=""${primary} />`;
-      const body = index === last ? `<a href="${fanPageUrl}" target="_blank">${img}</a>` : img;
-      return `<figure data-paragraph-type="IMAGE_BLOCK" style="width: ${width}px; margin-left: auto; margin-right: auto">${body}</figure>`;
+      return `<figure data-paragraph-type="IMAGE_BLOCK" style="width: ${width}px; margin-left: auto; margin-right: auto">${img}</figure>`;
     }).join('\n');
     const row = (emoji, title, desc) => `<div style="display:flex;gap:12px;align-items:flex-start;margin-top:12px;text-align:left;"><div style="flex:0 0 auto;width:34px;height:34px;line-height:34px;text-align:center;background:#fff;border:1px solid #f3cfdc;border-radius:50%;font-size:16px;">${emoji}</div><div style="min-width:0;"><div style="font-size:15px;font-weight:900;color:#4a3a44;">${title}</div><div style="margin-top:2px;font-size:13px;color:#7a6872;">${desc}</div></div></div>`;
     return `<p data-paragraph-type="TEXT_BLOCK" style="text-align: center"></p>
@@ -4865,6 +4863,7 @@ ${row('📋', '붙여 넣으면 끝', '위플랩 후원 목록에서 당첨 줄�
 ${row('✅', '완료는 버튼 한 번', '해낸 업보는 완료를 누르면 정리되고, 실수하면 되돌리기도 돼요.')}
 ${row('👥', '팬별 · 업보별로 보기', '누구에게 어떤 업보가 남았는지 한눈에 볼 수 있어요.')}
 ${row('💌', '시청자도 확인', '팬페이지 후원·업보 탭에서 시청자도 진행 상황을 볼 수 있어요.')}
+<div style="margin-top:22px;text-align:center;"><a href="${fanPageUrl}" target="_blank" style="display:inline-block;max-width:100%;padding:13px 24px;background:#f58ca0;border:3px solid #764c37;border-radius:999px;box-sizing:border-box;color:#fff;text-decoration:none;font-size:16px;font-weight:900;line-height:1.35;">내 팬페이지에서 업보 정리 켜기 →</a></div>
 </div></div>
 <div data-soop-custom-block="true" style="max-width:860px;width:96%;margin:0 auto 24px;"><div style="text-align:center;"><br><br><br></div>
     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:17px 20px;background:linear-gradient(135deg,#3c3146,#211c29);border:1px solid #705d78;border-radius:22px;box-shadow:0 7px 16px rgba(56,39,65,.18);box-sizing:border-box;">
