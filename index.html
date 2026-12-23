@@ -918,13 +918,14 @@
       <button id="verificationRefreshBtn" class="perm-refresh-btn" type="button">새로고침</button>
       <h3 class="subhead">대기 중인 신청</h3>
       <div id="verificationPendingList"></div>
-      <h3 class="subhead">SOOP 로그인 인증 스위치</h3>
+      <h3 class="subhead">SOOP 통합 로그인 스위치</h3>
       <div id="soopVerifyConfigCard" style="border:1px solid rgba(20,20,22,0.12);border-radius:12px;padding:12px;margin:0 0 14px;">
-        <p class="hint" style="margin:0 0 8px;">SOOP Open API 심사(validate_live_status) 승인 후 켭니다. Client Secret은 여기 넣지 않고 Secret Manager의 SOOP_VERIFY_CLIENT_SECRET에 둡니다.</p>
+        <p class="hint" style="margin:0 0 8px;">승인 전에 Client ID를 저장해 두고, 승인되면 [사용]만 켭니다. Client Secret은 여기 넣지 않고 Secret Manager의 SOOP_VERIFY_CLIENT_SECRET에 둡니다. 켜면 로그인·스트리머 인증·후원 연동(룰렛·온이유)이 한 번에 됩니다. 쪽지 인증은 그대로 쓸 수 있습니다.</p>
         <label for="soopVerifyClientId" class="hint" style="margin:0;">Client ID</label>
         <input id="soopVerifyClientId" maxlength="128" autocomplete="off" style="width:100%;max-width:360px;display:block;margin:4px 0 8px;padding:6px 10px;border-radius:10px;border:1px solid rgba(20,20,22,0.18);">
         <label style="display:block;margin:4px 0;"><input type="checkbox" id="soopVerifyEnabled"> 사용</label>
         <label style="display:block;margin:4px 0;"><input type="checkbox" id="soopVerifyAdminOnly" checked> 관리자 계정에만 보이기(시험용)</label>
+        <label style="display:block;margin:4px 0;"><input type="checkbox" id="soopVerifyAutoLogin" checked> 이미 인증된 스트리머 자동 로그인(끄면 관리자 확인)</label>
         <button type="button" id="soopVerifySave" style="margin-top:6px;">저장</button>
         <span id="soopVerifyStatus" class="hint" style="margin-left:8px;"></span>
       </div>
@@ -2046,12 +2047,14 @@
     const idEl = document.getElementById('soopVerifyClientId');
     const enEl = document.getElementById('soopVerifyEnabled');
     const adminEl = document.getElementById('soopVerifyAdminOnly');
+    const autoEl = document.getElementById('soopVerifyAutoLogin');
     let loaded = false;
     function show(config) {
       idEl.value = config.clientId || '';
       enEl.checked = config.enabledRaw === true;
       adminEl.checked = config.adminOnly !== false;
-      statusEl.textContent = config.enabled ? (config.adminOnly ? '켜짐 · 관리자만' : '켜짐 · 전체 공개') : (config.enabledRaw ? 'Client ID가 없어 꺼진 상태' : '꺼짐');
+      autoEl.checked = config.autoLogin !== false;
+      statusEl.textContent = config.enabled ? (config.adminOnly ? '켜짐 · 관리자만' : '켜짐 · 전체 공개') : (!config.clientId ? '꺼짐 · Client ID 필요' : (config.secretReady ? '꺼짐 · 켤 준비 완료' : '꺼짐 · Client Secret 필요'));
     }
     function load() {
       if (loaded) return;
@@ -2063,9 +2066,9 @@
     new IntersectionObserver(function (entries) { if (entries.some(function (e) { return e.isIntersecting; })) load(); })
       .observe(document.getElementById('soopVerifyConfigCard'));
     document.getElementById('soopVerifySave').addEventListener('click', function () {
-      if (enEl.checked && !adminEl.checked && !confirm('SOOP 로그인 인증을 모든 사용자에게 공개할까요?')) return;
+      if (enEl.checked && !adminEl.checked && !confirm('SOOP 통합 로그인을 모든 스트리머에게 공개할까요?')) return;
       statusEl.textContent = '저장 중…';
-      smAdminActionFn({ action: 'setSoopVerifyConfig', payload: { clientId: idEl.value.trim(), enabled: enEl.checked, adminOnly: adminEl.checked } })
+      smAdminActionFn({ action: 'setSoopVerifyConfig', payload: { clientId: idEl.value.trim(), enabled: enEl.checked, adminOnly: adminEl.checked, autoLogin: autoEl.checked } })
         .then(function (res) { show(res.data.config || {}); })
         .catch(function (err) { statusEl.textContent = '저장 실패: ' + (err.message || err); });
     });
