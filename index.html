@@ -975,7 +975,7 @@
     <div class="card" id="section-purchase-approval">
       <h2>상품 구매 승인 검수 <span id="purchaseApprovalCountTag" class="role-badge" style="background:rgba(226,85,79,0.14); color:#e2554f; border:1px solid rgba(226,85,79,0.4);" hidden></span></h2>
       <p class="hint">
-        대기 신청을 실시간으로 확인합니다. 인생게임 홍보 후원과 팬페이지 구독 후원은 자동 감시·자동 승인하지 않습니다. 인생게임의 기존 미처리 신청은 이 화면에서, 팬페이지 구독 신청은 팬페이지 관리자 화면에서 수동 처리해 주세요.
+        대기 신청을 실시간으로 확인합니다. 인생게임 홍보는 통합 캐시가 신청할 때 차감되며, 승인하면 바로 노출되고 거절하면 전액 환불됩니다. 전환 전 별풍선 신청은 후원 내역을 직접 확인한 뒤 처리해 주세요. 팬페이지 구독 후원은 자동 감시·자동 승인하지 않으며, 팬페이지 구독 신청은 팬페이지 관리자 화면에서 수동 처리해 주세요.
         점검 코드가 있는 항목은 관리자 요청 시 자동검증 진단 내용을 확인할 수 있습니다.
         유형마다 승인 시 필요한 값이 달라 승인 버튼을 누르면 필요한 값을 입력창으로 물어봅니다.
       </p>
@@ -1629,6 +1629,8 @@
   // 페이지가 그 경로를 직접 읽어 임의 전환하지 않는다.
   const STOCK_MARKET_DATABASE_PRIMARY = true;
   const stockDb = getDatabase(app, 'https://soop-stock-market-rtdb.firebaseio.com');
+  // 인생게임 데이터는 전용 DB에 있다(기본 DB의 lifeGame은 비어 있음).
+  const lifeGameDb = getDatabase(app, 'https://streamer-life-game-rtdb.firebaseio.com');
   const marketDb = STOCK_MARKET_DATABASE_PRIMARY ? stockDb : db;
   const getAdminCenterStateFn = httpsCallable(functions, 'getAdminCenterState');
   const manageViewerStatsBugReportsFn = httpsCallable(functions, 'manageViewerStatsBugReports');
@@ -1990,6 +1992,7 @@
   const getOnyuStatsFn = httpsCallable(functions, 'getOnyuStats');
   const lifeGameApproveSponsorRequestFn = httpsCallable(functions, 'lifeGameApproveSponsorRequest');
   const lifeGameRejectSponsorRequestFn = httpsCallable(functions, 'lifeGameRejectSponsorRequest');
+  const reviewLifeGameSponsorCashRequestFn = httpsCallable(functions, 'reviewLifeGameSponsorCashRequest');
   const getLifeGameSponsorAutoVerificationDiagnosticsFn = httpsCallable(functions, 'getLifeGameSponsorAutoVerificationDiagnostics');
   const getLifeGameCurrentSponsorFn = httpsCallable(functions, 'getLifeGameCurrentSponsor');
   const updateLifeGameCurrentSponsorFn = httpsCallable(functions, 'updateLifeGameCurrentSponsor');
@@ -7089,10 +7092,11 @@ ${row('💌', '시청자도 확인', '팬페이지 후원·업보 탭에서 시�
     { path: 'bannerRequests', label: '배너 신청', kind: 'banner', source: 'stock' },
     { path: 'pinRequests', label: '고정노출 신청', kind: 'pin', source: 'stock' },
     { path: 'relayRoomRequests', label: '중계방 신청', kind: 'relayRoom', source: 'stock' },
-    { path: 'lifeGame/sponsorRequests', label: '후원 스트리머 신청 (인생게임)', kind: 'lifeGameSponsor' },
+    { path: 'lifeGame/sponsorRequests', label: '후원 스트리머 신청 (인생게임)', kind: 'lifeGameSponsor', source: 'life' },
   ];
 
   function reviewSourceDb(source) {
+    if (source && source.source === 'life') return lifeGameDb;
     return source && source.source === 'stock' ? marketDb : db;
   }
 
@@ -7741,7 +7745,12 @@ ${row('💌', '시청자도 확인', '팬페이지 후원·업보 탭에서 시�
         break;
       case 'lifeGameSponsor':
         bits.push('@' + (e.soopId || '?'));
-        bits.push((e.days || 0) + '일 · 별풍선 ' + (e.starBalloons || 0).toLocaleString());
+        if (e.paymentMethod === 'integrated-cash') {
+          bits.push((e.days || 0) + '일 · 통합 캐시 ' + (e.cashAmount || 0).toLocaleString() + '캐시 차감됨(거절하면 전액 환불)');
+        } else {
+          bits.push((e.days || 0) + '일 · 기존 별풍선 신청 ' + (e.starBalloons || 0).toLocaleString() + '개');
+          bits.push(e.donationCompletedAt ? '후원 완료 신고 ' + new Date(e.donationCompletedAt).toLocaleString('ko-KR') : '후원 완료 신고 없음');
+        }
         if (e.donorSoopId) bits.push('후원자 @' + e.donorSoopId);
         if (e.diagnosticCode) bits.push('점검 코드 ' + e.diagnosticCode);
         break;
@@ -7896,6 +7905,11 @@ ${row('💌', '시청자도 확인', '팬페이지 후원·업보 탭에서 시�
       const nickname = window.prompt('닉네임(오타 수정 시에만 변경):', e.nickname || '');
       if (nickname === null) return;
       call = smAdminActionFn({ action: 'approveRelayRoomRequest', payload: { requestId: e.id, hours: hours, nickname: nickname } });
+    } else if (e._kind === 'lifeGameSponsor' && e.paymentMethod === 'integrated-cash') {
+      // 기간은 결제한 만큼으로 정해져 있어 닉네임 오타만 고칠 수 있다.
+      const nickname = window.prompt((e.days || 0) + '일 노출을 승인할까요? 닉네임(오타 수정 시에만 변경):', e.nickname || '');
+      if (nickname === null) return;
+      call = reviewLifeGameSponsorCashRequestFn({ action: 'approve', requestId: e.id, nickname: nickname });
     } else if (e._kind === 'lifeGameSponsor') {
       const days = window.prompt('노출 기간(일)을 입력하세요:', String(e.days || 7));
       if (days === null) return;
@@ -7933,6 +7947,8 @@ ${row('💌', '시청자도 확인', '팬페이지 후원·업보 탭에서 시�
   function rejectPurchaseEntry(e) {
     const call = e._kind === 'bmChest'
       ? bmDismissChestPurchaseFn({ requestId: e.id })
+      : e._kind === 'lifeGameSponsor' && e.paymentMethod === 'integrated-cash'
+      ? reviewLifeGameSponsorCashRequestFn({ action: 'reject', requestId: e.id })
       : e._kind === 'lifeGameSponsor'
       ? lifeGameRejectSponsorRequestFn({ requestId: e.id })
       : smAdminActionFn({ action: PURCHASE_REJECT_ACTION[e._kind], payload: { requestId: e.id } });
