@@ -153,6 +153,8 @@
   #section-lifegame-current-sponsor .sponsor-current-status a {
     display: inline-block; margin-left: 5px; color: #ad442f; font-weight: 700; text-underline-offset: 3px;
   }
+  .champions-promo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--sub-border); font-size: 13px; }
+  .champions-promo-row > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; line-height: 1.55; }
   .lifegame-sponsor-form {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 156px;
     gap: 12px; align-items: end; margin-top: 12px; padding: 16px;
@@ -1065,6 +1067,30 @@
       <h3 class="subhead" style="margin-top:16px;">검수 완료 목록</h3>
       <div id="playedStreamerApprovedList"></div>
       <button id="playedStreamerRefreshBtn" class="perm-refresh-btn" type="button" style="margin-top:12px;">새로고침</button>
+    </div>
+
+    <div class="card" id="section-champions-promo">
+      <h2>스트리머 챔피언스 홍보 관리</h2>
+      <p class="hint">신청하면 캐시가 바로 빠지고 승인 없이 시작합니다. 내리면 남은 기간만큼 캐시를 자동으로 돌려줍니다. ‘원하지 않음’은 그 스트리머의 홍보를 모두 내리고 다시 신청하지 못하게 막습니다.</p>
+      <div id="championsPromoStatus" class="empty-state" role="status">새로고침을 눌러 확인하세요.</div>
+      <h3 class="subhead" style="margin-top:16px;">유료 신청 받기</h3>
+      <div class="champions-promo-row"><span>대표 자리 (하루 20캐시)</span><button class="perm-refresh-btn" type="button" data-champions-sale="main" disabled>확인 전</button></div>
+      <div class="champions-promo-row"><span>일반 자리 (하루 10캐시)</span><button class="perm-refresh-btn" type="button" data-champions-sale="side" disabled>확인 전</button></div>
+      <h3 class="subhead" style="margin-top:16px;">소개 중·예정</h3>
+      <div id="championsPromoAds"></div>
+      <h3 class="subhead" style="margin-top:16px;">무료 소개</h3>
+      <div class="lifegame-sponsor-form">
+        <label class="lifegame-sponsor-field">SOOP 아이디 <input id="championsPromoSoop" maxlength="20" autocomplete="off" placeholder="SOOP 아이디"></label>
+        <label class="lifegame-sponsor-field">자리 <select id="championsPromoKind"><option value="side">일반</option><option value="main">대표</option></select></label>
+        <label class="lifegame-sponsor-field">기간 <select id="championsPromoDays"><option value="1">1일</option><option value="3">3일</option><option value="5">5일</option><option value="7">7일</option></select></label>
+      </div>
+      <div class="lifegame-sponsor-actions">
+        <button id="championsPromoFree" class="perm-refresh-btn" type="button">무료로 소개하기</button>
+        <button id="championsPromoBlock" class="perm-refresh-btn sponsor-end-btn" type="button">이 아이디는 원하지 않음</button>
+        <button id="championsPromoRefresh" class="perm-refresh-btn" type="button">새로고침</button>
+      </div>
+      <h3 class="subhead" style="margin-top:16px;">원하지 않는 스트리머</h3>
+      <div id="championsPromoBlocked"></div>
     </div>
 
     <div class="card" id="section-lifegame-current-sponsor">
@@ -1994,6 +2020,7 @@
   const lifeGameRejectSponsorRequestFn = httpsCallable(functions, 'lifeGameRejectSponsorRequest');
   const reviewLifeGameSponsorCashRequestFn = httpsCallable(functions, 'reviewLifeGameSponsorCashRequest');
   const getLifeGameSponsorAutoVerificationDiagnosticsFn = httpsCallable(functions, 'getLifeGameSponsorAutoVerificationDiagnostics');
+  const championsPromoAdminFn = httpsCallable(functions, 'championsPromoAdmin');
   const getLifeGameCurrentSponsorFn = httpsCallable(functions, 'getLifeGameCurrentSponsor');
   const updateLifeGameCurrentSponsorFn = httpsCallable(functions, 'updateLifeGameCurrentSponsor');
   const endLifeGameCurrentSponsorFn = httpsCallable(functions, 'endLifeGameCurrentSponsor');
@@ -2242,6 +2269,10 @@
     {
       id: 'played-streamers', label: '인생게임 스트리머 검수 목록', icon: '🎮', role: 'admin',
       sections: ['section-played-streamers'],
+    },
+    {
+      id: 'champions-promo', label: '챔피언스 홍보', icon: '🏟️', role: 'admin',
+      sections: ['section-champions-promo'],
     },
     {
       id: 'lifegame-sponsor', label: '인생게임 후원 스트리머', icon: '📢', role: 'admin',
@@ -2551,6 +2582,8 @@
         jobs.push(refreshSeriesConfig(), refreshPromotedContent());
       } else if (sessionId === 'played-streamers') {
         jobs.push(refreshLifeGamePlayedStreamers());
+      } else if (sessionId === 'champions-promo') {
+        jobs.push(callChampionsPromo({ action: 'list' }));
       } else if (sessionId === 'lifegame-sponsor') {
         jobs.push(refreshLifeGameCurrentSponsor());
       } else if (sessionId === 'viewer-stats') {
@@ -6681,6 +6714,41 @@ ${row('💌', '시청자도 확인', '팬페이지 후원·업보 탭에서 시�
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   });
 
+  // 스트리머 챔피언스 홍보: 판매 여닫기, 내리기(남은 기간 자동 환불), 원하지 않는 스트리머 막기, 무료 소개
+  const championsPromoCard = document.getElementById('section-champions-promo');
+  const championsPromoStatusEl = document.getElementById('championsPromoStatus');
+  function paintChampionsPromo(v) {
+    const time = (ms) => new Date(ms).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    championsPromoCard.querySelectorAll('[data-champions-sale]').forEach((b) => {
+      const on = !!v.sale[b.dataset.championsSale]; b.disabled = false; b.dataset.on = on ? '1' : ''; b.textContent = on ? '받는 중 · 누르면 닫기' : '닫힘 · 누르면 열기';
+    });
+    document.getElementById('championsPromoAds').innerHTML = v.ads.length ? v.ads.map((x) => {
+      const state = x.stuck ? '내리는 중 · 환불을 끝내지 못함' : (x.start > Date.now() ? '예정' : '소개 중');
+      return '<div class="champions-promo-row"><span><b>' + escapeHtml(x.nick) + '</b> (' + escapeHtml(x.soop) + ') · ' + (x.kind === 'main' ? '대표' : '일반') + ' · ' + state + '<br>' + escapeHtml(time(x.start)) + ' ~ ' + escapeHtml(time(x.end)) + ' · ' + (x.free ? '무료' : Number(x.cash) + '캐시') + '</span>' +
+        '<button class="perm-refresh-btn sponsor-end-btn" type="button" data-champions-remove="' + escapeHtml(x.id) + '" data-name="' + escapeHtml(x.nick) + '" data-back="' + Number(x.back) + '">' + (x.stuck ? '환불 다시 하기' : '내리기') + '</button>' +
+        '<button class="perm-refresh-btn" type="button" data-champions-block="' + escapeHtml(x.soop) + '" data-name="' + escapeHtml(x.nick) + '">원하지 않음</button></div>';
+    }).join('') : '<p class="hint">소개 중이거나 예정된 홍보가 없습니다.</p>';
+    document.getElementById('championsPromoBlocked').innerHTML = v.blocked.length ? v.blocked.map((x) => '<div class="champions-promo-row"><span>' + escapeHtml(x.nick) + ' (' + escapeHtml(x.soop) + ')</span><button class="perm-refresh-btn" type="button" data-champions-unblock="' + escapeHtml(x.soop) + '">막기 풀기</button></div>').join('') : '<p class="hint">없습니다.</p>';
+  }
+  async function callChampionsPromo(q, done) {
+    championsPromoStatusEl.textContent = '처리하는 중...'; const buttons = [...championsPromoCard.querySelectorAll('button')]; buttons.forEach((b) => { b.disabled = true; });
+    let say = done || '불러왔습니다.';
+    try { paintChampionsPromo((await championsPromoAdminFn(q)).data); } catch (e) { console.error('챔피언스 홍보 처리 실패:', e); say = '실패: ' + (e.message || e); }
+    buttons.forEach((b) => { b.disabled = b.hasAttribute('data-champions-sale') && b.dataset.on === undefined; }); championsPromoStatusEl.textContent = say;
+  }
+  championsPromoCard.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset; const soop = document.getElementById('championsPromoSoop').value.trim().toLowerCase();
+    const block = (id, name) => { if (confirm(name + ' 님의 홍보를 모두 내리고 남은 기간만큼 캐시를 돌려줍니다. 앞으로 신청도 막습니다. 계속할까요?')) callChampionsPromo({ action: 'block', soop: id, on: true }, '내리고 막았습니다.'); };
+    if (d.championsSale) { const on = !d.on; if (confirm(on ? '유료 신청을 받을까요?' : '유료 신청을 닫을까요? 이미 신청한 홍보는 그대로 나옵니다.')) callChampionsPromo({ action: 'sale', kind: d.championsSale, on }, on ? '열었습니다.' : '닫았습니다.'); }
+    else if (d.championsRemove) { if (confirm(d.name + ' 님의 홍보를 내릴까요?' + (Number(d.back) ? ' 신청한 사람에게 ' + d.back + '캐시쯤 돌려줍니다.' : ''))) callChampionsPromo({ action: 'remove', id: d.championsRemove }, '내렸습니다.'); }
+    else if (d.championsBlock) block(d.championsBlock, d.name);
+    else if (d.championsUnblock) { if (confirm('다시 신청할 수 있게 할까요?')) callChampionsPromo({ action: 'block', soop: d.championsUnblock, on: false }, '막기를 풀었습니다.'); }
+    else if (b.id === 'championsPromoRefresh') callChampionsPromo({ action: 'list' });
+    else if (!soop) championsPromoStatusEl.textContent = 'SOOP 아이디를 적어 주세요.';
+    else if (b.id === 'championsPromoBlock') block(soop, soop);
+    else if (b.id === 'championsPromoFree' && confirm(soop + ' 님을 무료로 소개할까요?')) callChampionsPromo({ action: 'free', soop, kind: document.getElementById('championsPromoKind').value, days: Number(document.getElementById('championsPromoDays').value) }, '소개를 넣었습니다.');
+  });
+
   const lifeGameCurrentSponsorStatusEl = document.getElementById('lifeGameCurrentSponsorStatus');
   const lifeGameCurrentSponsorFormEl = document.getElementById('lifeGameCurrentSponsorForm');
   async function refreshLifeGameCurrentSponsor() {
@@ -8022,6 +8090,7 @@ ${row('💌', '시청자도 확인', '팬페이지 후원·업보 탭에서 시�
     { id: 'section-market-management', label: '🎲 배팅시장 마켓 관리', role: 'admin' },
     { id: 'section-content-freeze', label: '🥶 콘텐츠 동결', role: 'admin', group: '콘텐츠·현황' },
     { id: 'section-played-streamers', label: '🎮 인생게임 스트리머 검수 목록', role: 'admin', group: '콘텐츠·현황' },
+    { id: 'section-champions-promo', label: '🏟️ 챔피언스 홍보 관리', role: 'admin', group: '콘텐츠·현황' },
     { id: 'section-lifegame-current-sponsor', label: '📢 오늘의 후원 스트리머 광고', role: 'admin', group: '콘텐츠·현황' },
     { id: 'section-fanpage-sponsor-ads', label: '📊 고점체크 홍보 관리', role: 'admin', group: '콘텐츠·현황' },
     { id: 'section-viewer-unlock-payments', label: '💳 고점체크 유료 기능 결제·해금', role: 'admin', group: '콘텐츠·현황' },
